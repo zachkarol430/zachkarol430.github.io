@@ -1,0 +1,12 @@
+# Zach Karol
+> Zach Karol is a data analyst at Capital One in Chicago, IL. He studied Quantitative Sciences with a focus in biology at Emory University. His work covers data analysis, finance, geospatial analysis, and biology.
+
+## Projects
+- Emory Crime Map: interactive geospatial mapping of public campus crime data (crime.zachkarol.com)
+- National Parks: photographs and travel log of U.S. national parks
+- Staph Genomics: machine learning and dimensionality reduction for bacterial genomes
+- World Favorites Heat Map: https://www.zachkarol.com/world-favorites/
+
+## Links
+- Website: https://www.zachkarol.com/
+- GitHub: https://github.com/zachkarol430
