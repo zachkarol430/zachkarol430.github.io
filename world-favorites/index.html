@@ -442,7 +442,7 @@ render();
  function renderResults(){
   if(pending){$("lb-results").innerHTML="";return;}
   var q=$("lb-search").value.trim().toLowerCase();
-  var list=countries.filter(function(c){return selIndex(c.code)<0&&(!q||c.name.toLowerCase().indexOf(q)>-1);}).slice(0,q?12:8);
+  var list=countries.filter(function(c){return selIndex(c.code)<0&&(!q||c.name.toLowerCase().indexOf(q)>-1);}).slice(0,q?12:24);
   $("lb-results").innerHTML=list.map(function(c){return '<button type="button" class="lb-chip" data-add="'+c.code+'">+ '+esc(c.name)+'</button>';}).join("")||'<span class="votes">No matches</span>';
  }
  function sentRank(sent){return SENTIMENTS.indexOf(sent);}
