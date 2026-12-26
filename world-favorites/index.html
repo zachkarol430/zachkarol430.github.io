@@ -59,7 +59,8 @@ a{color:var(--green)}
 .lb input{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px}
 .lb-results{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .lb-chip{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 11px;cursor:pointer;min-height:40px}
-.lb-rank li{gap:6px}.lb-rank .nm{font-weight:600}
+.lb-rank li{gap:6px;flex-wrap:wrap}.lb-rank .nm{font-weight:600;flex:1 1 110px}
+.lb-sent{font:inherit;font-size:.9rem;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);min-height:38px;padding:6px 4px;max-width:118px}
 .lb-icon{font:inherit;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:9px;min-width:38px;min-height:38px;cursor:pointer}
 .lb-status{font-size:.9rem;min-height:1.3em}
 .lb-board .votes{margin-left:auto}
@@ -85,7 +86,7 @@ a{color:var(--green)}
 
 
 <section class="lb" id="rank-yours" hidden aria-labelledby="lb-title">
- <div class="lb-head"><div><h2 id="lb-title">Rank yours</h2><p>Pick countries you have visited, stack-rank favorites first — every position counts, last place included. One ranking per Google account.</p></div>
+ <div class="lb-head"><div><h2 id="lb-title">Rank yours</h2><p>Pick countries you have visited, mark each loved / liked / meh / disliked, then stack-rank favorites first. Sentiment matters most, position nudges it — so last place in a list you loved still counts positive. One ranking per Google account.</p></div>
  <div><button class="lb-btn" id="lb-signin" type="button">Sign in with Google</button>
  <button class="lb-btn secondary" id="lb-signout" type="button" hidden>Sign out</button></div></div>
  <p class="lb-status" id="lb-user" role="status"></p>
@@ -96,7 +97,7 @@ a{color:var(--green)}
    <ol class="lb-rank" id="lb-rank"></ol>
    <p class="lb-status" id="lb-status" role="status"></p>
    <button class="lb-btn" id="lb-save" type="button" disabled>Save ranking</button></div>
-  <div><h2>Leaderboard</h2><p>Score: +1 for #1, −1 for last, averaged and shrunk toward 0 until enough people rank it</p><ol class="lb-board" id="lb-board"><li>Loading…</li></ol></div>
+  <div><h2>Leaderboard</h2><p>Score blends sentiment (loved +0.75, liked +0.35, meh 0, disliked −0.75) with a small rank nudge, averaged and shrunk toward 0 until enough people rank it</p><ol class="lb-board" id="lb-board"><li>Loading…</li></ol></div>
  </div>
 </section>
 <div class="grid" id="rank-grid">
@@ -228,9 +229,9 @@ var LB_ROWS=null;
 window.__setLeaderboardRows=function(rows){LB_ROWS=rows||[];if(mode==="leaderboard")render();};
 function renderLeaderboard(){
   document.getElementById("title").textContent="zachkarol.com leaderboard";
-  document.getElementById("sub").textContent="Every saved ranking counts at every position: #1 scores +1, last scores −1, middle ~0. Scores are averaged per country and shrunk toward 0 until enough people have ranked it, so one ranking stays pale and frequent last places sink. Green = favored, red = ranked low, gray = nobody has ranked it yet.";
-  document.getElementById("leg-left").textContent="ranked last";
-  document.getElementById("leg-right").textContent="ranked #1";
+  document.getElementById("sub").textContent="Each ranker marks visited countries loved / liked / meh / disliked and stack-ranks them. Sentiment anchors the score (loved +0.75, liked +0.35, meh 0, disliked −0.75) and position adds a small nudge, so last in an all-loved list still counts positive. Scores are averaged and shrunk toward 0 until enough people rank a country. Green = loved, red = disliked, gray = nobody has ranked it yet.";
+  document.getElementById("leg-left").textContent="disliked";
+  document.getElementById("leg-right").textContent="loved";
   document.getElementById("leg-note").textContent="Pale = few rankers · gray = not ranked yet · tap a country for its score";
   document.querySelector("#legend .gradient").style.background="linear-gradient(to right,#67000d,#b2182b,#e5734d,#e8e3c8,#a6dba0,#41ab5d,#00441b)";
   ["elite","europe","leaderboard"].forEach(function(m){document.getElementById("btn-"+m).setAttribute("aria-pressed",mode===m);});
@@ -393,18 +394,25 @@ render();
  var countries=(typeof ELITE!=="undefined"?ELITE:[]).map(function(d){return{name:d.name,code:ISO3TO2[d.iso]};}).filter(function(d){return d.code;})
    .sort(function(a,b){return a.name.localeCompare(b.name);});
  var byCode={};countries.forEach(function(c){byCode[c.code]=c.name;});
+ var SENTIMENTS=["loved","liked","meh","disliked"];
  var selected=[],user=null,client=null;
+ function selIndex(code){for(var i=0;i<selected.length;i++)if(selected[i].code===code)return i;return -1;}
+ function normEntry(e){var code=typeof e==="string"?e:(e&&e.code);if(!code||!byCode[code])return null;
+  var sent=(e&&SENTIMENTS.indexOf(e.sentiment)>-1)?e.sentiment:"liked";return{code:code,sentiment:sent};}
  var $=function(id){return document.getElementById(id);};
  function status(t){$("lb-status").textContent=t||"";}
  function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
  function renderResults(){
   var q=$("lb-search").value.trim().toLowerCase();
-  var list=countries.filter(function(c){return selected.indexOf(c.code)<0&&(!q||c.name.toLowerCase().indexOf(q)>-1);}).slice(0,q?12:8);
+  var list=countries.filter(function(c){return selIndex(c.code)<0&&(!q||c.name.toLowerCase().indexOf(q)>-1);}).slice(0,q?12:8);
   $("lb-results").innerHTML=list.map(function(c){return '<button type="button" class="lb-chip" data-add="'+c.code+'">+ '+esc(c.name)+'</button>';}).join("")||'<span class="votes">No matches</span>';
  }
  function renderRank(){
-  $("lb-rank").innerHTML=selected.map(function(code,i){
+  $("lb-rank").innerHTML=selected.map(function(entry,i){
+   var code=entry.code;
+   var opts=SENTIMENTS.map(function(v){return '<option value="'+v+'"'+(entry.sentiment===v?' selected':'')+'>'+v+'</option>';}).join("");
    return '<li draggable="true" data-code="'+code+'"><span class="rk">'+(i+1)+'</span><span class="nm">'+esc(byCode[code]||code)+'</span>'+
+   '<select class="lb-sent" data-sentiment aria-label="How much did you like '+esc(byCode[code]||code)+'">'+opts+'</select>'+
    '<button type="button" class="lb-icon" data-move="-1" aria-label="Move up" '+(i===0?'disabled':'')+'>↑</button>'+
    '<button type="button" class="lb-icon" data-move="1" aria-label="Move down" '+(i===selected.length-1?'disabled':'')+'>↓</button>'+
    '<button type="button" class="lb-icon" data-remove aria-label="Remove">×</button></li>';}).join("")||'<li class="votes">No countries yet — add a few above.</li>';
@@ -412,18 +420,21 @@ render();
   renderResults();
  }
  $("lb-search").addEventListener("input",renderResults);
- $("lb-results").addEventListener("click",function(e){var b=e.target.closest("[data-add]");if(!b)return;selected.push(b.dataset.add);$("lb-search").value="";renderRank();});
+ $("lb-results").addEventListener("click",function(e){var b=e.target.closest("[data-add]");if(!b)return;selected.push({code:b.dataset.add,sentiment:"liked"});$("lb-search").value="";renderRank();});
  $("lb-rank").addEventListener("click",function(e){
-  var li=e.target.closest("li[data-code]");if(!li)return;var i=selected.indexOf(li.dataset.code);
+  var li=e.target.closest("li[data-code]");if(!li)return;var i=selIndex(li.dataset.code);if(i<0)return;
   if(e.target.closest("[data-remove]"))selected.splice(i,1);
-  else{var b=e.target.closest("[data-move]");if(!b)return;var j=i+Number(b.dataset.move);var t=selected[i];selected[i]=selected[j];selected[j]=t;}
+  else{var b=e.target.closest("[data-move]");if(!b)return;var j=i+Number(b.dataset.move);if(j<0||j>=selected.length)return;var t=selected[i];selected[i]=selected[j];selected[j]=t;}
   renderRank();
  });
+ $("lb-rank").addEventListener("change",function(e){var sel=e.target.closest("select[data-sentiment]");if(!sel)return;
+  var li=e.target.closest("li[data-code]");var i=li?selIndex(li.dataset.code):-1;
+  if(i>-1&&SENTIMENTS.indexOf(sel.value)>-1)selected[i].sentiment=sel.value;});
  var dragCode=null;
  $("lb-rank").addEventListener("dragstart",function(e){var li=e.target.closest("li[data-code]");dragCode=li&&li.dataset.code;});
  $("lb-rank").addEventListener("dragover",function(e){if(dragCode)e.preventDefault();});
  $("lb-rank").addEventListener("drop",function(e){var li=e.target.closest("li[data-code]");if(!li||!dragCode)return;e.preventDefault();
-  selected.splice(selected.indexOf(dragCode),1);selected.splice(selected.indexOf(li.dataset.code),0,dragCode);dragCode=null;renderRank();});
+  var from=selIndex(dragCode),to=selIndex(li.dataset.code);if(from<0||to<0)return;var moved=selected.splice(from,1)[0];selected.splice(to,0,moved);dragCode=null;renderRank();});
  async function loadBoard(){
   if(!client)return;
   var r=await client.rpc("get_country_leaderboard");
@@ -438,7 +449,7 @@ render();
  async function loadMine(){
   if(!user)return;
   var r=await client.from("rankings").select("ranking").eq("user_id",user.id).maybeSingle();
-  if(!r.error&&r.data&&Array.isArray(r.data.ranking)){selected=r.data.ranking.filter(function(c){return byCode[c];});renderRank();}
+  if(!r.error&&r.data&&Array.isArray(r.data.ranking)){var seen={};selected=r.data.ranking.map(normEntry).filter(function(e){if(!e||seen[e.code])return false;seen[e.code]=1;return true;});renderRank();}
  }
  function setUser(u){
   user=u;$("lb-signin").hidden=!!u;$("lb-signout").hidden=!u;
@@ -460,7 +471,7 @@ render();
  $("lb-save").addEventListener("click",async function(){
   if(!client||!user||!selected.length)return;$("lb-save").disabled=true;status("Saving…");
   var meta=user.user_metadata||{};
-  var r=await client.from("rankings").upsert({user_id:user.id,country_code:selected[0],ranking:selected,
+  var r=await client.from("rankings").upsert({user_id:user.id,country_code:selected[0].code,ranking:selected.map(function(e){return{code:e.code,sentiment:e.sentiment};}),
     display_name:meta.full_name||meta.name||null,avatar_url:meta.avatar_url||meta.picture||null},{onConflict:"user_id"});
   status(r.error?("Could not save: "+r.error.message):"Saved.");
   $("lb-save").disabled=false;if(!r.error)loadBoard();
