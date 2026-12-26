@@ -138,6 +138,7 @@ a{color:var(--green)}
 <li><b>245 travelers</b> who've visited 75+ countries (162 visited 120+). Each named favorite and least-favorite countries.</li>
 <li>Green = named a favorite often. Red = named least-favorite often. Pale = few mentions. Gray = no data.</li>
 <li>Not being named isn't a dislike — most people only name a few. Ranked lists from these travelers fill in the rest.</li>
+<li>Least-favorite votes are rarer, so each counts more.</li>
 <li>Countries ranked high on many lists rise; ranked low on many lists sink. One mention can't beat many.</li>
 </ul>
 <p><button id="csv-btn" type="button" style="font:inherit;font-weight:700;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:#14532d;color:#fff;cursor:pointer;min-height:44px">Download source-mining CSV (58 respondents)</button></p>
@@ -199,6 +200,9 @@ var EUROPE_ISO={"ALB":1,"AND":1,"AUT":1,"BEL":1,"BGR":1,"BIH":1,"BLR":1,"CHE":1,
 var MTP_TOP5={IRN:1,JPN:2,ITA:3,CHN:4,BRA:5};
 function adj(d){
   var v=d.fav+d.least, base=v?d.score*v/(v+2):0;
+  /* Least votes are ~4x rarer than favorites (142 vs 553), so each
+     counts ~1.8x its embedded penalty (~0.49/vote): extra 0.39/least. */
+  if(mode!=="europe"&&v) base-=0.392*d.least*v/(v+2);
   if(d.listavg!==undefined){
     /* Frequency amplifies placement: appearing in many lists high
        lifts a country, appearing in many lists low drags it down.
