@@ -21,7 +21,7 @@ h1{font-family:ui-serif,Georgia,serif;font-size:clamp(1.7rem,4vw,2.6rem);margin:
 .gradient{height:12px;border-radius:6px;border:1px solid var(--line);background:linear-gradient(to right,#67000d,#b2182b,#e5734d,#e8e3c8,#a6dba0,#41ab5d,#1b7837,#00441b)}
 .lab{display:flex;justify-content:space-between;margin-top:4px;gap:8px}
 .note{margin-top:5px}
-.grid{display:grid;grid-template-columns:1fr;gap:22px;margin-top:24px}
+[hidden]{display:none!important}.grid{display:grid;grid-template-columns:1fr;gap:22px;margin-top:24px}
 @media(min-width:900px){.grid{grid-template-columns:1.55fr 1fr}}
 h2{font-size:1.08rem;margin:0 0 6px}
 ol{list-style:none;margin:0;padding:0}
@@ -46,31 +46,66 @@ a{color:var(--green)}
 @media(min-width:1050px){.all{columns:3}}
 .all li{font-size:.88rem;padding:4px 2px}
 @media(max-width:560px){.map{height:60dvh;min-height:370px}.toggle button{font-size:.86rem}main{padding:14px 12px 30px}.bar{max-width:40px}}
+
+#middle-details{margin:0;background:transparent;border:0;border-radius:0;padding:0}#middle-details summary{text-align:center;color:var(--muted);padding:10px 0}#middle-details ol{margin:0}
+.lb{margin-top:24px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.lb-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.lb h2{font-size:1.25rem}.lb p{color:var(--muted);margin:4px 0 0}
+.lb-btn{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:10px 16px;background:#14532d;color:#fff;cursor:pointer;min-height:44px}
+.lb-btn.secondary{background:transparent;color:var(--ink)}.lb-btn:disabled{opacity:.45;cursor:default}
+.lb-cols{display:grid;grid-template-columns:1fr;gap:22px;margin-top:16px}
+@media(min-width:900px){.lb-cols{grid-template-columns:1.35fr 1fr}}
+.lb label{font-weight:700;display:block;margin-bottom:6px}
+.lb input{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px}
+.lb-results{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lb-chip{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 11px;cursor:pointer;min-height:40px}
+.lb-rank li{gap:6px}.lb-rank .nm{font-weight:600}
+.lb-icon{font:inherit;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:9px;min-width:38px;min-height:38px;cursor:pointer}
+.lb-status{font-size:.9rem;min-height:1.3em}
+.lb-board .votes{margin-left:auto}
 </style><script data-goatcounter="https://zachkarol.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head><body><main>
-<h1 id="title">Travel masters</h1>
+<h1 id="title">Global</h1>
 <p class="sub" id="sub"></p>
 
 <div class="toggle" role="group" aria-label="Data mode">
-  <button id="btn-elite" aria-pressed="true">Travel masters</button>
+  <button id="btn-elite" aria-pressed="true">Global</button>
   <button id="btn-europe" aria-pressed="false">Europe</button>
+  <button id="btn-leaderboard" aria-pressed="false">zachkarol.com leaderboard</button>
 </div>
 
 <div class="mapwrap">
   <div class="map" id="map" aria-label="World heat map, dark green most favored, dark red least"></div>
   <div id="fallback" hidden style="padding:18px">Map could not load — ranking below.</div>
   <div class="legend" id="legend"><div class="gradient"></div>
-    <div class="lab"><span>least favorite</span><span>most favorite</span></div>
+    <div class="lab"><span id="leg-left">least favorite</span><span id="leg-right">most favorite</span></div>
     <div class="note" id="leg-note">Pale = few votes · gray = no votes · tap a country for its count</div>
   </div>
 </div>
 
-<div class="grid">
-  <section><h2>Top 25</h2><ol class="top25" id="top"></ol></section>
+
+<section class="lb" id="rank-yours" hidden aria-labelledby="lb-title">
+ <div class="lb-head"><div><h2 id="lb-title">Rank yours</h2><p>Pick countries you have visited, stack-rank favorites first. One ranking per Google account.</p></div>
+ <div><button class="lb-btn" id="lb-signin" type="button">Sign in with Google</button>
+ <button class="lb-btn secondary" id="lb-signout" type="button" hidden>Sign out</button></div></div>
+ <p class="lb-status" id="lb-user" role="status"></p>
+ <div class="lb-cols">
+  <div><label for="lb-search">Add a visited country</label>
+   <input id="lb-search" type="search" placeholder="Search countries…" autocomplete="off">
+   <div class="lb-results" id="lb-results"></div>
+   <ol class="lb-rank" id="lb-rank"></ol>
+   <p class="lb-status" id="lb-status" role="status"></p>
+   <button class="lb-btn" id="lb-save" type="button" disabled>Save ranking</button></div>
+  <div><h2>Leaderboard</h2><p>Most #1 picks</p><ol class="lb-board" id="lb-board"><li>Loading…</li></ol></div>
+ </div>
+</section>
+<div class="grid" id="rank-grid">
+  <section><h2 id="top-title">Top 25</h2><ol class="top25" id="top"></ol></section>
+  <details id="middle-details" hidden><summary id="middle-summary">Show middle 30</summary><ol class="all" id="middle"></ol></details>
   <section><h2 id="bottom-title">Bottom 10</h2><ol id="bottom"></ol></section>
 </div>
 
-<details><summary id="all-summary">All ranked</summary><ol class="all" id="all"></ol>
+<details id="all-details"><summary id="all-summary">All ranked</summary><ol class="all" id="all"></ol>
 <p>† thin data — fewer than 5 votes and in under 2 lists; treat the exact place as rough.</p></details>
 
 <details id="details-elite"><summary>How this works · sources</summary>
@@ -78,7 +113,7 @@ a{color:var(--green)}
 <li><b>163 core people</b> — the original 136 who visited 120+ countries (most all 193), plus <b>27 more at 75–119 countries</b> added Dec 2026 as real favorite/least-favorite voters, not just lists. Joint households count once.</li>
 <li>Each person gets <b>one favorite vote</b>, split across the countries they named (a lone favorite counts more than #15 on a long list). Least-favorite votes work the same way. The 75–119 core tier is damped by countries visited — 100+ = 1.0×, 90s = 0.85×, 80s = 0.7×, 75–79 = 0.6× a 120+ vote — so a 75-country traveler counts, but less than an every-country traveler.</li>
 <li><b>Not everyone ranks every country.</b> Most only name a few favorites, so not being named isn't a dislike — it just means nobody picked it. That's why some well-liked but rarely named countries (Georgia: 2 votes) sit pale in the middle.</li>
-<li>Blended with <b>7 core ranked lists</b> — a top-100 from an every-country traveler, one scoring 96 countries, three top-20s from 100+ country travelers, plus two forum/community aggregates below. That's what colors countries nobody named. Thin data is <b>pulled toward 0</b>, so one vote or one list can't outrank ten. <b>185 ranked</b> after the expansions below. Still gray (no qualifying source found naming them): Angola, Antigua and Barbuda, Benin, Burundi, Cabo Verde, Congo Republic, Gabon, Guinea-Bissau, Marshall Islands, Micronesia, Sudan, Timor-Leste, Togo.</li>
+<li>Blended with <b>7 core ranked lists</b> — a top-100 from an every-country traveler, one scoring 96 countries, three top-20s from 100+ country travelers, plus two forum/community aggregates below. That's what colors countries nobody named. Thin data is <b>pulled toward 0</b>, so one vote or one list can't outrank ten. List placement is <b>frequency-weighted</b>: appearing in many lists near the top lifts a country, appearing in many lists near the bottom drags it down — being ranked often only helps if the placements are good. <b>185 ranked</b> after the expansions below. Still gray (no qualifying source found naming them): Angola, Antigua and Barbuda, Benin, Burundi, Cabo Verde, Congo Republic, Gabon, Guinea-Bissau, Marshall Islands, Micronesia, Sudan, Timor-Leste, Togo.</li>
 <li><b>Forum dig (Dec 2026), checked source by source:</b> <b>Travelers' Century Club</b> — its president's 2019 member survey named 29 sovereign favorites (Bhutan, Italy, Egypt-as-favorite…; notably no Japan/Iran/Thailand), sample size and per-country counts unpublished, no least-favorites named; blended in as one list, not as individual votes. TCC's own forum is private/invitation-only. <b>Most Traveled People</b> — Euronews surveyed UN Grandmasters (all 193) in Portugal: global favorites Iran &gt; Japan &gt; Italy &gt; China &gt; Brazil, n unpublished; blended in as one ranked list but <b>upweighted ~1½×</b> a one-person list (small rank-decayed bump, max +0.32) since tons of grandmasters sit behind that top 5 — damped, not per-voter, because the count isn't published. MTP's Facebook favorite-country check-in (~150–230 comments) is login-walled, so no tally could be extracted. <b>NomadMania</b> — no favorite-country poll exists; its Women-in-Travel poll (268, not country-count filtered) named India/Egypt/Morocco unfriendliest for women, and only ~6% of members reach 100 countries, so it isn't blended in. <b>Every Country in the World, YouTube, podcasts</b> (Counting Countries etc.) — real, but the same every-country names already in the 136; adding them again would double-count. Reddit's 105-country thread is under the 120 cutoff.</li>
 <li><b>Vlogger check (Dec 2026), same 120+ rule:</b> <b>Drew Binsky</b> (all 197) was already in the 136 via his Every Country in the World favourites (Philippines, Iran, Namibia), so those weren't counted again — but his least-favorites weren't in at all, so his 2025 list (Chad, Nauru, Bahrain, Gambia, Cameroon, St Vincent, Sierra Leone) is now added as his one least-favorite vote, split seven ways; Chad and Nauru are new to the ranking (176 now). His older 5-least video names a different set and was not also counted. <b>Kara and Nate</b> (118 countries, Nov 2026) now clear the 75+ bar, but no clean joint overall favorite/least-favorite source was found — a rally-specific Uzbekistan mention wasn't counted as a joint vote. <b>The Budgeteers</b> (Paddy, Thys, Lina) film regional series and no member has a published 120+ count. <b>Bald and Bankrupt</b> (about 80 countries) is now in the core below. <b>Yes Theory</b>'s Thomas Brag puts himself at 65–70, and no member publishes a 120+ count. <b>The travel-vlogger community</b> has no favorite-country poll filtered to 120+ travelers — creator-coverage stats measure where vloggers film, not favorites, and would double-count Drew and others already here. <b>NomadMania members</b> are already in as individuals; its new Ultimate Country Polls (Nov 2026) ask about friendliness, happiness and safety, not favorites, and aren't filtered to 120+, so they stay out — same for Travelers' Century Club and Most Traveled People members beyond the two aggregates above.</li>
 <li><b>Deep source-mining + 70+ tier (Dec 2026) — delta:</b> lowering the barrier first added <b>14 ranked lists</b> (ranked countries 176 → 181), then the core itself was grown at <b>75+ countries</b>: <b>+27 core voters</b> (136 → 163) and <b>+3 more ranked lists</b> from 75+ travelers. Ranked countries <b>181 → 185</b> (new: Moldova and Bahamas via least-favorite votes, Ghana via a favorite vote, Armenia via a 50-country ranking). Biggest movers: Turkmenistan #124→#93, Zimbabwe #133→#106, DR Congo #123→#97, Italy #4→#2, Thailand #8→#6, USA #10→#8; Japan stays #1 (now with its first least vote, from Bald and Bankrupt), Egypt stays last.</li>
@@ -107,7 +142,7 @@ individual press interviews, and ranked lists from
 <ul>
 <li>Favorite / least-favorite votes from <b>22 people who visited every European country</b>, plus top/bottom lists from others who have seen most or all of Europe and a survey of Most Traveled People grandmasters.</li>
 <li>Blended with <b>15 rankings of 5–50 countries</b> — firsthand full rankings count full, editorial and YouTube lists count half, and short lists are compressed so last on a 20-country list isn't "worst in Europe." Copycat lists are counted once. Reddit was checked again: threads are anecdotal or city-level, with no usable country ranking.</li>
-<li>Not everyone ranks everything: missing from a list is no vote, never a negative. Thin data — few votes or few lists — is pulled toward the middle, which is what separates the middle countries instead of leaving them all tied at zero.</li>
+<li>Not everyone ranks everything: missing from a list is no vote, never a negative. Thin data — few votes or few lists — is pulled toward the middle, which is what separates the middle countries instead of leaving them all tied at zero. List placement is frequency-weighted: many high placements lift a country, many low placements drag it down.</li>
 </ul>
 <p class="src">Sources:
 <a href="https://xtreme-vogue.com/ive-visited-all-44-countries-in-europe-here-are-the-five-best-and-five-worst-places-on-the-continent-to-visit/" target="_blank" rel="noopener">Luca Pferdmenges</a>,
@@ -145,18 +180,25 @@ var EUROPE_ISO={"ALB":1,"AND":1,"AUT":1,"BEL":1,"BGR":1,"BIH":1,"BLR":1,"CHE":1,
    on purpose — voter count is unpublished, so no per-voter weighting. */
 var MTP_TOP5={IRN:1,JPN:2,ITA:3,CHN:4,BRA:5};
 function adj(d){
-  if(d.listavg!==undefined&&mode==="europe"){var v=d.fav+d.least;return (v?d.score*v/(v+2):0)+0.9*d.listavg*d.nlists/(d.nlists+2);}
-  var v2=d.fav+d.least, base=v2?d.score*v2/(v2+2):0;
-  if(d.listavg!==undefined) base+=1.6*d.listavg*d.nlists/(d.nlists+1.5);
-  if(MTP_TOP5[d.iso]) base+=0.32*(6-MTP_TOP5[d.iso])/5;
+  var v=d.fav+d.least, base=v?d.score*v/(v+2):0;
+  if(d.listavg!==undefined){
+    /* Frequency amplifies placement: appearing in many lists high
+       lifts a country, appearing in many lists low drags it down.
+       The log term keeps growing past a few lists (no early
+       saturation), while one list stays shrunk toward neutral. */
+    var n=d.nlists, A=(mode==="europe")?1.25:2.0,
+        B=(mode==="europe")?0.22:0.35, k=(mode==="europe")?2.5:2;
+    base+=d.listavg*(A*n/(n+k)+B*Math.log1p(Math.max(0,n-1)));
+  }
+  if(mode!=="europe"&&MTP_TOP5[d.iso]) base+=0.32*(6-MTP_TOP5[d.iso])/5;
   return base; }
 var MODES={
- elite:{data:ELITE,title:"Travel masters",people:163,
+ elite:{data:ELITE,title:"Global",people:163,
   sub:"Favorite and least-favorite countries of 163 core travelers — 136 who visited 120+ countries plus 27 more at 75–119, weighted below them — plus ranked lists. Green = loved, red = least favorite.",
-  stops:[-3.6,"#67000d",-2,"#b2182b",-0.8,"#e5734d",0,"#e8e3c8",0.7,"#a6dba0",1.4,"#66bd63",2.4,"#1a9850",4.2,"#006837",7.3,"#00441b"]},
+  stops:[-3.8,"#67000d",-2.1,"#b2182b",-0.85,"#e5734d",0,"#e8e3c8",0.8,"#a6dba0",1.6,"#66bd63",2.7,"#1a9850",4.7,"#006837",9.2,"#00441b"]},
  europe:{data:EUROPE,title:"Europe, all 50 ranked",people:null,
   sub:"Every European country ranked, from travelers who have seen most or all of it. Green = loved, red = least favorite.",
-  stops:[-1.24,"#67000d",-0.6,"#b2182b",-0.2,"#e5734d",0,"#e8e3c8",0.35,"#a6dba0",0.8,"#66bd63",1.5,"#1a9850",2.4,"#006837",3.88,"#00441b"]}
+  stops:[-1.35,"#67000d",-0.65,"#b2182b",-0.22,"#e5734d",0,"#e8e3c8",0.4,"#a6dba0",0.9,"#66bd63",1.7,"#1a9850",2.7,"#006837",4.45,"#00441b"]}
 };
 var mode="elite";
 /* Frame Europe (Iceland to the Caucasus, Cyprus to Norway) for the
@@ -180,7 +222,50 @@ function row(d,i,max){
     "<span class='bar"+(a<0?" neg":"")+"' style='width:"+w+"px'></span>"+
     "<span class='sc'>"+sc+"</span></li>";
 }
+
+var ISO2TO3={"JP": "JPN", "BT": "BTN", "IR": "IRN", "IT": "ITA", "MX": "MEX", "YE": "YEM", "ET": "ETH", "TH": "THA", "US": "USA", "NZ": "NZL", "AR": "ARG", "NP": "NPL", "IQ": "IRQ", "PT": "PRT", "NA": "NAM", "IS": "ISL", "PH": "PHL", "TZ": "TZA", "AU": "AUS", "CO": "COL", "BO": "BOL", "MM": "MMR", "PG": "PNG", "ES": "ESP", "MG": "MDG", "CA": "CAN", "PK": "PAK", "KI": "KIR", "BR": "BRA", "AF": "AFG", "VE": "VEN", "ID": "IDN", "RU": "RUS", "IN": "IND", "TV": "TUV", "CH": "CHE", "CL": "CHL", "ZA": "ZAF", "MN": "MNG", "EE": "EST", "MU": "MUS", "SG": "SGP", "KH": "KHM", "AE": "ARE", "DE": "DEU", "TR": "TUR", "FR": "FRA", "WS": "WSM", "SB": "SLB", "VN": "VNM", "UZ": "UZB", "LA": "LAO", "GL": "GRL", "RS": "SRB", "SN": "SEN", "GB": "GBR", "CN": "CHN", "PE": "PER", "DZ": "DZA", "KR": "KOR", "GR": "GRC", "CR": "CRI", "DK": "DNK", "IE": "IRL", "JO": "JOR", "KE": "KEN", "LB": "LBN", "MV": "MDV", "ST": "STP", "ZM": "ZMB", "EC": "ECU", "ER": "ERI", "AD": "AND", "NO": "NOR", "GE": "GEO", "DM": "DMA", "HT": "HTI", "AL": "ALB", "RW": "RWA", "TJ": "TJK", "SC": "SYC", "MR": "MRT", "LK": "LKA", "AZ": "AZE", "AT": "AUT", "BA": "BIH", "CK": "COK", "CU": "CUB", "CZ": "CZE", "CD": "COD", "FJ": "FJI", "LS": "LSO", "ME": "MNE", "MZ": "MOZ", "OM": "OMN", "PW": "PLW", "RO": "ROU", "VC": "VCT", "TO": "TON", "TN": "TUN", "TM": "TKM", "UG": "UGA", "UA": "UKR", "VU": "VUT", "SA": "SAU", "KG": "KGZ", "ML": "MLI", "LR": "LBR", "SR": "SUR", "CY": "CYP", "DJ": "DJI", "SO": "SOM", "LY": "LBY", "SM": "SMR", "CM": "CMR", "MK": "MKD", "MA": "MAR", "PY": "PRY", "BH": "BHR", "GY": "GUY", "KW": "KWT", "QA": "QAT", "VA": "VAT", "BY": "BLR", "SV": "SLV", "CF": "CAF", "LU": "LUX", "SL": "SLE", "KM": "COM", "IL": "ISR", "NE": "NER", "KP": "PRK", "BE": "BEL", "LI": "LIE", "NG": "NGA", "GN": "GIN", "GM": "GMB", "SS": "SSD", "BD": "BGD", "EG": "EGY", "SE": "SWE", "NL": "NLD", "BW": "BWA", "FI": "FIN", "ZW": "ZWE", "LC": "LCA", "NI": "NIC", "LV": "LVA", "HR": "HRV", "MY": "MYS", "SI": "SVN", "GQ": "GNQ", "GD": "GRD", "KN": "KNA", "MC": "MCO", "KZ": "KAZ", "TT": "TTO", "GT": "GTM", "UY": "URY", "LT": "LTU", "HU": "HUN", "SZ": "SWZ", "BB": "BRB", "DO": "DOM", "MT": "MLT", "TW": "TWN", "BZ": "BLZ", "PL": "POL", "MW": "MWI", "SK": "SVK", "BN": "BRN", "BF": "BFA", "PA": "PAN", "TD": "TCD", "NR": "NRU", "BG": "BGR", "HN": "HND", "JM": "JAM", "CI": "CIV", "SY": "SYR", "MD": "MDA", "BS": "BHS", "GH": "GHA", "AM": "ARM", "XK": "XKX"};
+var LB_ROWS=null;
+window.__setLeaderboardRows=function(rows){LB_ROWS=rows||[];if(mode==="leaderboard")render();};
+function renderLeaderboard(){
+  document.getElementById("title").textContent="zachkarol.com leaderboard";
+  document.getElementById("sub").textContent="Countries ranked #1 by people who signed in and saved a ranking here. Darker green = more #1 picks; gray = no #1 picks yet.";
+  document.getElementById("leg-left").textContent="no #1 picks";
+  document.getElementById("leg-right").textContent="most #1 picks";
+  document.getElementById("leg-note").textContent="Gray = no #1 picks yet · tap a country for its count";
+  document.querySelector("#legend .gradient").style.background="linear-gradient(to right,#e8e3c8,#a6dba0,#41ab5d,#006837,#00441b)";
+  ["elite","europe","leaderboard"].forEach(function(m){document.getElementById("btn-"+m).setAttribute("aria-pressed",mode===m);});
+  document.getElementById("details-elite").hidden=true;
+  var de=document.getElementById("details-europe");if(de)de.hidden=true;
+  document.getElementById("rank-grid").hidden=true;
+  document.getElementById("all-details").hidden=true;
+  var names={};ELITE.concat(EUROPE).forEach(function(d){names[d.iso]=d.name;});
+  var draw=function(rows){
+    if(mode!=="leaderboard")return;
+    var picked=rows.map(function(d,i){return{iso:ISO2TO3[d.country_code],code:d.country_code,votes:Number(d.votes),rank:i+1};}).filter(function(d){return d.iso;});
+    var byIso={};picked.forEach(function(d){byIso[d.iso]=d;});
+    var max=picked.reduce(function(a,d){return Math.max(a,d.votes);},0);
+    var stops=max<=1?[0,"#a6dba0",1,"#006837"]:[0,"#e8e3c8",Math.max(1,max*0.35),"#a6dba0",Math.max(2,max*0.7),"#41ab5d",max,"#00441b"];
+    var mapEl=document.getElementById("map");
+    mapEl.hidden=false;document.getElementById("fallback").hidden=true;document.getElementById("legend").hidden=false;mapEl.innerHTML="";
+    try{MapHelpers.mountChoropleth(mapEl,{boundaryUrl:"https://external.xx.fbcdn.net/maps/static/boundaries/v2/countries.json",
+      rows:picked.map(function(d){return{iso:d.iso,value:d.votes};}),featureKey:"iso_3",rowKey:"iso",valueKey:"value",
+      colorStops:stops,outlineColor:"#8a8f85",missingLabel:"no #1 picks",
+      tooltip:function(f){var d=byIso[f.properties.iso_3];var nm=names[f.properties.iso_3]||f.properties.name;
+        return d?("#"+d.rank+" "+nm+"  ("+d.votes+" #1 pick"+(d.votes===1?"":"s")+")"):(nm+": no #1 picks yet");}},
+      function(){mapEl.hidden=true;document.getElementById("fallback").hidden=false;document.getElementById("legend").hidden=true;});
+    }catch(e){mapEl.hidden=true;document.getElementById("fallback").hidden=false;document.getElementById("legend").hidden=true;}
+  };
+  if(LB_ROWS){draw(LB_ROWS);return;}
+  draw([]);
+  fetch("https://zookfvdnyenwiktihqym.supabase.co/rest/v1/rpc/get_country_leaderboard",{method:"POST",headers:{"apikey":"sb_publishable_8uHduhwbIRQWgBqExdZjGQ__TCkj099","Authorization":"Bearer sb_publishable_8uHduhwbIRQWgBqExdZjGQ__TCkj099","Content-Type":"application/json"},body:"{}"})
+    .then(function(r){return r.json();}).then(function(rows){LB_ROWS=Array.isArray(rows)?rows:[];draw(LB_ROWS);})
+    .catch(function(){LB_ROWS=[];draw([]);});
+}
 function render(){
+  document.getElementById("rank-yours").hidden=(mode!=="leaderboard");if(mode==="leaderboard"){renderLeaderboard();return;}
+  document.getElementById("rank-grid").hidden=false;
+  document.getElementById("leg-left").textContent="least favorite";document.getElementById("leg-right").textContent="most favorite";
+  document.querySelector("#legend .gradient").style.background="";
   var M=MODES[mode];
   var ranked=M.data.slice().sort(function(x,y){return adj(y)-adj(x);});
   var max=adj(ranked[0]), min=adj(ranked[ranked.length-1]);
@@ -195,7 +280,7 @@ function render(){
     document.getElementById("btn-"+m).setAttribute("aria-pressed",mode===m);
     document.getElementById("details-"+m).hidden=(mode!==m);
   });
-  document.getElementById("top").innerHTML=ranked.slice(0,25).map(function(d,i){return row(d,i+1,max);}).join("");
+  var eu=mode==="europe",topN=eu?10:25;document.getElementById("top-title").textContent="Top "+topN;document.getElementById("rank-grid").style.gridTemplateColumns="1fr";document.getElementById("middle-details").hidden=false;document.getElementById("all-details").hidden=true;document.getElementById("middle").innerHTML=ranked.slice(topN,-10).map(function(d,i){return row(d,i+topN+1,max);}).join("");document.getElementById("middle-summary").textContent="Show full list — middle "+(ranked.length-topN-10)+" (#"+(topN+1)+"–#"+(ranked.length-10)+")";document.getElementById("top").innerHTML=ranked.slice(0,topN).map(function(d,i){return row(d,i+1,max);}).join("");
   document.getElementById("bottom").innerHTML=ranked.slice(-10).map(function(d,i){return row(d,ranked.length-9+i,max);}).join("");
   document.getElementById("all").innerHTML=ranked.map(function(d,i){return row(d,i+1,max);}).join("");
   var byIso={};ranked.forEach(function(d,i){d._rank=i+1;byIso[d.iso]=d;});
@@ -222,7 +307,7 @@ function render(){
     },function(){mapEl.hidden=true;document.getElementById("fallback").hidden=false;document.getElementById("legend").hidden=true;});
   }catch(e){mapEl.hidden=true;document.getElementById("fallback").hidden=false;document.getElementById("legend").hidden=true;}
 }
-["elite","europe"].forEach(function(m){
+["elite","europe","leaderboard"].forEach(function(m){
   document.getElementById("btn-"+m).addEventListener("click",function(){if(mode!==m){mode=m;render();}});
 });
 var CSV_ROWS=[
@@ -292,4 +377,83 @@ document.getElementById("csv-btn").addEventListener("click",function(){
 });
 
 render();
-</script></body></html>
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ var ISO3TO2={"JPN":"JP","BTN":"BT","IRN":"IR","ITA":"IT","MEX":"MX","YEM":"YE","ETH":"ET","THA":"TH","USA":"US","NZL":"NZ","ARG":"AR","NPL":"NP","IRQ":"IQ","PRT":"PT","NAM":"NA","ISL":"IS","PHL":"PH","TZA":"TZ","AUS":"AU","COL":"CO","BOL":"BO","MMR":"MM","PNG":"PG","ESP":"ES","MDG":"MG","CAN":"CA","PAK":"PK","KIR":"KI","BRA":"BR","AFG":"AF","VEN":"VE","IDN":"ID","RUS":"RU","IND":"IN","TUV":"TV","CHE":"CH","CHL":"CL","ZAF":"ZA","MNG":"MN","EST":"EE","MUS":"MU","SGP":"SG","KHM":"KH","ARE":"AE","DEU":"DE","TUR":"TR","FRA":"FR","WSM":"WS","SLB":"SB","VNM":"VN","UZB":"UZ","LAO":"LA","GRL":"GL","SRB":"RS","SEN":"SN","GBR":"GB","CHN":"CN","PER":"PE","DZA":"DZ","KOR":"KR","GRC":"GR","CRI":"CR","DNK":"DK","IRL":"IE","JOR":"JO","KEN":"KE","LBN":"LB","MDV":"MV","STP":"ST","ZMB":"ZM","ECU":"EC","ERI":"ER","AND":"AD","NOR":"NO","GEO":"GE","DMA":"DM","HTI":"HT","ALB":"AL","RWA":"RW","TJK":"TJ","SYC":"SC","MRT":"MR","LKA":"LK","AZE":"AZ","AUT":"AT","BIH":"BA","COK":"CK","CUB":"CU","CZE":"CZ","COD":"CD","FJI":"FJ","LSO":"LS","MNE":"ME","MOZ":"MZ","OMN":"OM","PLW":"PW","ROU":"RO","VCT":"VC","TON":"TO","TUN":"TN","TKM":"TM","UGA":"UG","UKR":"UA","VUT":"VU","SAU":"SA","KGZ":"KG","MLI":"ML","LBR":"LR","SUR":"SR","CYP":"CY","DJI":"DJ","SOM":"SO","LBY":"LY","SMR":"SM","CMR":"CM","MKD":"MK","MAR":"MA","PRY":"PY","BHR":"BH","GUY":"GY","KWT":"KW","QAT":"QA","VAT":"VA","BLR":"BY","SLV":"SV","CAF":"CF","LUX":"LU","SLE":"SL","COM":"KM","ISR":"IL","NER":"NE","PRK":"KP","BEL":"BE","LIE":"LI","NGA":"NG","GIN":"GN","GMB":"GM","SSD":"SS","BGD":"BD","EGY":"EG","SWE":"SE","NLD":"NL","BWA":"BW","FIN":"FI","ZWE":"ZW","LCA":"LC","NIC":"NI","LVA":"LV","HRV":"HR","MYS":"MY","SVN":"SI","GNQ":"GQ","GRD":"GD","KNA":"KN","MCO":"MC","KAZ":"KZ","TTO":"TT","GTM":"GT","URY":"UY","LTU":"LT","HUN":"HU","SWZ":"SZ","BRB":"BB","DOM":"DO","MLT":"MT","TWN":"TW","BLZ":"BZ","POL":"PL","MWI":"MW","SVK":"SK","BRN":"BN","BFA":"BF","PAN":"PA","TCD":"TD","NRU":"NR","BGR":"BG","HND":"HN","JAM":"JM","CIV":"CI","SYR":"SY","MDA":"MD","BHS":"BS","GHA":"GH","ARM":"AM","XKX":"XK"};
+ var countries=(typeof ELITE!=="undefined"?ELITE:[]).map(function(d){return{name:d.name,code:ISO3TO2[d.iso]};}).filter(function(d){return d.code;})
+   .sort(function(a,b){return a.name.localeCompare(b.name);});
+ var byCode={};countries.forEach(function(c){byCode[c.code]=c.name;});
+ var selected=[],user=null,client=null;
+ var $=function(id){return document.getElementById(id);};
+ function status(t){$("lb-status").textContent=t||"";}
+ function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+ function renderResults(){
+  var q=$("lb-search").value.trim().toLowerCase();
+  var list=countries.filter(function(c){return selected.indexOf(c.code)<0&&(!q||c.name.toLowerCase().indexOf(q)>-1);}).slice(0,q?12:8);
+  $("lb-results").innerHTML=list.map(function(c){return '<button type="button" class="lb-chip" data-add="'+c.code+'">+ '+esc(c.name)+'</button>';}).join("")||'<span class="votes">No matches</span>';
+ }
+ function renderRank(){
+  $("lb-rank").innerHTML=selected.map(function(code,i){
+   return '<li draggable="true" data-code="'+code+'"><span class="rk">'+(i+1)+'</span><span class="nm">'+esc(byCode[code]||code)+'</span>'+
+   '<button type="button" class="lb-icon" data-move="-1" aria-label="Move up" '+(i===0?'disabled':'')+'>↑</button>'+
+   '<button type="button" class="lb-icon" data-move="1" aria-label="Move down" '+(i===selected.length-1?'disabled':'')+'>↓</button>'+
+   '<button type="button" class="lb-icon" data-remove aria-label="Remove">×</button></li>';}).join("")||'<li class="votes">No countries yet — add a few above.</li>';
+  $("lb-save").disabled=!user||!selected.length;
+  renderResults();
+ }
+ $("lb-search").addEventListener("input",renderResults);
+ $("lb-results").addEventListener("click",function(e){var b=e.target.closest("[data-add]");if(!b)return;selected.push(b.dataset.add);$("lb-search").value="";renderRank();});
+ $("lb-rank").addEventListener("click",function(e){
+  var li=e.target.closest("li[data-code]");if(!li)return;var i=selected.indexOf(li.dataset.code);
+  if(e.target.closest("[data-remove]"))selected.splice(i,1);
+  else{var b=e.target.closest("[data-move]");if(!b)return;var j=i+Number(b.dataset.move);var t=selected[i];selected[i]=selected[j];selected[j]=t;}
+  renderRank();
+ });
+ var dragCode=null;
+ $("lb-rank").addEventListener("dragstart",function(e){var li=e.target.closest("li[data-code]");dragCode=li&&li.dataset.code;});
+ $("lb-rank").addEventListener("dragover",function(e){if(dragCode)e.preventDefault();});
+ $("lb-rank").addEventListener("drop",function(e){var li=e.target.closest("li[data-code]");if(!li||!dragCode)return;e.preventDefault();
+  selected.splice(selected.indexOf(dragCode),1);selected.splice(selected.indexOf(li.dataset.code),0,dragCode);dragCode=null;renderRank();});
+ async function loadBoard(){
+  if(!client)return;
+  var r=await client.rpc("get_country_leaderboard");
+  if(r.error){$("lb-board").innerHTML="<li>Leaderboard unavailable yet.</li>";return;}
+  var rows=r.data||[];if(window.__setLeaderboardRows)window.__setLeaderboardRows(rows);
+  $("lb-board").innerHTML=rows.length?rows.map(function(d,i){return '<li><span class="rk">'+(i+1)+'</span><span class="nm">'+esc(byCode[d.country_code]||d.country_code)+'</span><span class="votes">'+d.votes+(Number(d.votes)===1?' pick':' picks')+'</span></li>';}).join(""):"<li>No rankings yet — be first.</li>";
+ }
+ async function loadMine(){
+  if(!user)return;
+  var r=await client.from("rankings").select("ranking").eq("user_id",user.id).maybeSingle();
+  if(!r.error&&r.data&&Array.isArray(r.data.ranking)){selected=r.data.ranking.filter(function(c){return byCode[c];});renderRank();}
+ }
+ function setUser(u){
+  user=u;$("lb-signin").hidden=!!u;$("lb-signout").hidden=!u;
+  $("lb-user").textContent=u?("Signed in as "+(u.user_metadata.full_name||u.email||"you")):"Sign in to save your ranking.";
+  renderRank();if(u)loadMine();
+ }
+ if(window.supabase){
+  client=window.supabase.createClient("https://zookfvdnyenwiktihqym.supabase.co","sb_publishable_8uHduhwbIRQWgBqExdZjGQ__TCkj099");
+  client.auth.getSession().then(function(r){setUser(r.data.session?r.data.session.user:null);});
+  client.auth.onAuthStateChange(function(_e,session){setUser(session?session.user:null);});
+  loadBoard();
+ }else{$("lb-user").textContent="Sign-in unavailable — check connection.";$("lb-board").innerHTML="<li>Leaderboard unavailable.</li>";}
+ $("lb-signin").addEventListener("click",async function(){
+  if(!client)return;status("Opening Google…");
+  var r=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
+  if(r.error)status(r.error.message);
+ });
+ $("lb-signout").addEventListener("click",async function(){if(client)await client.auth.signOut();selected=[];setUser(null);status("Signed out.");});
+ $("lb-save").addEventListener("click",async function(){
+  if(!client||!user||!selected.length)return;$("lb-save").disabled=true;status("Saving…");
+  var meta=user.user_metadata||{};
+  var r=await client.from("rankings").upsert({user_id:user.id,country_code:selected[0],ranking:selected,
+    display_name:meta.full_name||meta.name||null,avatar_url:meta.avatar_url||meta.picture||null},{onConflict:"user_id"});
+  status(r.error?("Could not save: "+r.error.message):"Saved.");
+  $("lb-save").disabled=false;if(!r.error)loadBoard();
+ });
+ renderRank();
+})();
+</script>
+</body></html>
