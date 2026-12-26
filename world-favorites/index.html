@@ -47,7 +47,17 @@ a{color:var(--green)}
 .all li{font-size:.88rem;padding:4px 2px}
 @media(max-width:560px){.map{height:60dvh;min-height:370px}.toggle button{font-size:.86rem}main{padding:14px 12px 30px}.bar{max-width:40px}}
 
-#middle-details{margin:0;background:transparent;border:0;border-radius:0;padding:0}#middle-details summary{text-align:center;color:var(--muted);padding:10px 0}#middle-details ol{margin:0}
+#rank-grid{gap:0}
+.ranklist{display:grid;grid-template-columns:1fr}
+@media(min-width:700px){.ranklist{grid-template-columns:1fr 1fr;column-gap:36px}}
+#middle-clip{height:0;overflow:hidden;transition:height .45s ease}
+@media(prefers-reduced-motion:reduce){#middle-clip{transition:none}}
+.expand-row{display:flex;align-items:center;gap:14px;padding:14px 0}
+.expand-row::before,.expand-row::after{content:"";flex:1;border-top:1px solid var(--line)}
+#middle-toggle{font:inherit;font-weight:700;font-size:.9rem;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+#middle-toggle .chev{display:inline-block;transition:transform .3s ease;font-size:.8em}
+#middle-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.rank-note{color:var(--muted);font-size:.85rem;margin:10px 2px 0}
 .lb{margin-top:24px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
 .lb-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .lb h2{font-size:1.25rem}.lb p{color:var(--muted);margin:4px 0 0}
@@ -60,7 +70,14 @@ a{color:var(--green)}
 .lb-results{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .lb-chip{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 11px;cursor:pointer;min-height:40px}
 .lb-rank li{gap:6px;flex-wrap:wrap}.lb-rank .nm{font-weight:600;flex:1 1 110px}
-.lb-sent{font:inherit;font-size:.9rem;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);min-height:38px;padding:6px 4px;max-width:118px}
+.lb-flow{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;background:var(--bg)}
+.lb-flow h3{margin:0 0 10px;font-size:1.05rem}
+.lb-sentrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lb-sentbtn{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);min-height:56px;padding:10px 4px;cursor:pointer}
+.lb-vs{display:grid;grid-template-columns:1fr;gap:8px}
+.lb-vsbtn{font:inherit;font-weight:700;font-size:1.05rem;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);min-height:64px;padding:12px;cursor:pointer;width:100%}
+.lb-cancel{font:inherit;border:0;background:transparent;color:var(--muted);cursor:pointer;padding:10px 4px 0;min-height:40px}
+.lb-group{font-weight:700;color:var(--muted);text-transform:capitalize;margin:14px 0 2px;font-size:.85rem;letter-spacing:.04em}
 .lb-icon{font:inherit;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:9px;min-width:38px;min-height:38px;cursor:pointer}
 .lb-status{font-size:.9rem;min-height:1.3em}
 .lb-board .votes{margin-left:auto}
@@ -86,7 +103,7 @@ a{color:var(--green)}
 
 
 <section class="lb" id="rank-yours" hidden aria-labelledby="lb-title">
- <div class="lb-head"><div><h2 id="lb-title">Rank yours</h2><p>Pick countries you have visited, mark each amazing / good / meh, then stack-rank favorites first. Sentiment matters most, position nudges it — so last place in an all-amazing list still counts positive. One ranking per Google account.</p></div>
+ <div class="lb-head"><div><h2 id="lb-title">Rank yours</h2><p>Add countries you've visited.</p></div>
  <div><button class="lb-btn" id="lb-signin" type="button">Sign in with Google</button>
  <button class="lb-btn secondary" id="lb-signout" type="button" hidden>Sign out</button></div></div>
  <p class="lb-status" id="lb-user" role="status"></p>
@@ -94,16 +111,21 @@ a{color:var(--green)}
   <div><label for="lb-search">Add a visited country</label>
    <input id="lb-search" type="search" placeholder="Search countries…" autocomplete="off">
    <div class="lb-results" id="lb-results"></div>
-   <ol class="lb-rank" id="lb-rank"></ol>
+   <div class="lb-flow" id="lb-flow" hidden></div>
+   <div class="lb-rank" id="lb-rank"></div>
    <p class="lb-status" id="lb-status" role="status"></p>
    <button class="lb-btn" id="lb-save" type="button" disabled>Save ranking</button></div>
-  <div><h2>Leaderboard</h2><p>Score blends sentiment (amazing +0.75, good +0.35, meh −0.15) with a small rank nudge, averaged and shrunk toward 0 until enough people rank it</p><ol class="lb-board" id="lb-board"><li>Loading…</li></ol></div>
+  <div><h2>Leaderboard</h2><p>Ranked by everyone here.</p><ol class="lb-board" id="lb-board"><li>Loading…</li></ol></div>
  </div>
 </section>
 <div class="grid" id="rank-grid">
-  <section><h2 id="top-title">Top 25</h2><ol class="top25" id="top"></ol></section>
-  <details id="middle-details" hidden><summary id="middle-summary">Show middle 30</summary><ol class="all" id="middle"></ol></details>
-  <section><h2 id="bottom-title">Bottom 10</h2><ol id="bottom"></ol></section>
+  <section><h2 id="top-title">Top 25</h2><ol class="ranklist" id="top"></ol></section>
+  <div id="middle-wrap">
+    <div id="middle-clip"><ol class="ranklist" id="middle"></ol></div>
+    <div class="expand-row"><button id="middle-toggle" type="button" aria-expanded="false" aria-controls="middle-clip"><span id="middle-label">Show #26–175</span><span class="chev" aria-hidden="true">▾</span></button></div>
+  </div>
+  <section aria-label="Bottom 10"><ol class="ranklist" id="bottom"></ol></section>
+  <p class="rank-note">† thin data — treat the exact place as rough.</p>
 </div>
 
 <details id="all-details"><summary id="all-summary">All ranked</summary><ol class="all" id="all"></ol>
@@ -229,10 +251,10 @@ var LB_ROWS=null;
 window.__setLeaderboardRows=function(rows){LB_ROWS=rows||[];if(mode==="leaderboard")render();};
 function renderLeaderboard(){
   document.getElementById("title").textContent="zachkarol.com leaderboard";
-  document.getElementById("sub").textContent="Each ranker marks visited countries amazing / good / meh and stack-ranks them. Sentiment anchors the score (amazing +0.75, good +0.35, meh −0.15) and position adds a small nudge, so last in an all-amazing list still counts positive. Scores are averaged and shrunk toward 0 until enough people rank a country. Green = amazing, pale red = meh, gray = nobody has ranked it yet.";
+  document.getElementById("sub").textContent="Countries ranked by people here. Green = amazing, red = meh, gray = not ranked yet.";
   document.getElementById("leg-left").textContent="meh";
   document.getElementById("leg-right").textContent="amazing";
-  document.getElementById("leg-note").textContent="Pale = few rankers · gray = not ranked yet · tap a country for its score";
+  document.getElementById("leg-note").textContent="Gray = not ranked yet · tap a country for its score";
   document.querySelector("#legend .gradient").style.background="linear-gradient(to right,#67000d,#b2182b,#e5734d,#e8e3c8,#a6dba0,#41ab5d,#00441b)";
   ["elite","europe","leaderboard"].forEach(function(m){document.getElementById("btn-"+m).setAttribute("aria-pressed",mode===m);});
   document.getElementById("details-elite").hidden=true;
@@ -270,6 +292,23 @@ function renderLeaderboard(){
     .then(function(r){return r.json();}).then(function(rows){LB_ROWS=Array.isArray(rows)?rows:[];draw(LB_ROWS);})
     .catch(function(){LB_ROWS=[];draw([]);});
 }
+var middleOpen=false,rankTotal=0,rankTopN=25;
+function setMiddle(open,instant){
+  middleOpen=open;
+  var clip=document.getElementById("middle-clip"),btn=document.getElementById("middle-toggle");
+  btn.setAttribute("aria-expanded",open);
+  if(instant){clip.style.transition="none";clip.style.height=open?"auto":"0px";requestAnimationFrame(function(){clip.style.transition="";});return;}
+  if(open){clip.style.height=clip.scrollHeight+"px";
+    clip.addEventListener("transitionend",function h(e){if(e.propertyName==="height"){clip.style.height="auto";clip.removeEventListener("transitionend",h);}});
+  }else{clip.style.height=clip.scrollHeight+"px";requestAnimationFrame(function(){requestAnimationFrame(function(){clip.style.height="0px";});});}
+}
+document.getElementById("middle-toggle").addEventListener("click",function(){
+  var open=!middleOpen;
+  setMiddle(open,false);
+  var lbl=document.getElementById("middle-label");
+  if(open){lbl.dataset.show=lbl.textContent;lbl.textContent="Show less";document.getElementById("top-title").textContent="All "+rankTotal+" ranked";}
+  else{if(lbl.dataset.show)lbl.textContent=lbl.dataset.show;document.getElementById("top-title").textContent="Top "+rankTopN;}
+});
 function render(){
   document.getElementById("rank-yours").hidden=(mode!=="leaderboard");if(mode==="leaderboard"){renderLeaderboard();return;}
   document.getElementById("rank-grid").hidden=false;
@@ -283,13 +322,12 @@ function render(){
   document.getElementById("leg-note").textContent=(mode==="europe")?
     "All 50 ranked · tap a country for its count":
     "Pale = thin data · gray = no data · tap a country for its count";
-  document.getElementById("bottom-title").textContent="Bottom 10 of "+ranked.length;
   document.getElementById("all-summary").textContent="All "+ranked.length+" ranked";
   ["elite","europe"].forEach(function(m){
     document.getElementById("btn-"+m).setAttribute("aria-pressed",mode===m);
     document.getElementById("details-"+m).hidden=(mode!==m);
   });
-  var eu=mode==="europe",topN=eu?10:25;document.getElementById("top-title").textContent="Top "+topN;document.getElementById("rank-grid").style.gridTemplateColumns="1fr";document.getElementById("middle-details").hidden=false;document.getElementById("all-details").hidden=true;document.getElementById("middle").innerHTML=ranked.slice(topN,-10).map(function(d,i){return row(d,i+topN+1,max);}).join("");document.getElementById("middle-summary").textContent="Show full list — middle "+(ranked.length-topN-10)+" (#"+(topN+1)+"–#"+(ranked.length-10)+")";document.getElementById("top").innerHTML=ranked.slice(0,topN).map(function(d,i){return row(d,i+1,max);}).join("");
+  var eu=mode==="europe",topN=eu?10:25;rankTotal=ranked.length;rankTopN=topN;document.getElementById("top-title").textContent="Top "+topN;document.getElementById("rank-grid").style.gridTemplateColumns="1fr";document.getElementById("all-details").hidden=true;document.getElementById("middle").innerHTML=ranked.slice(topN,-10).map(function(d,i){return row(d,i+topN+1,max);}).join("");setMiddle(false,true);document.getElementById("middle-label").textContent="Show #"+(topN+1)+"–"+(ranked.length-10);document.getElementById("top").innerHTML=ranked.slice(0,topN).map(function(d,i){return row(d,i+1,max);}).join("");
   document.getElementById("bottom").innerHTML=ranked.slice(-10).map(function(d,i){return row(d,ranked.length-9+i,max);}).join("");
   document.getElementById("all").innerHTML=ranked.map(function(d,i){return row(d,i+1,max);}).join("");
   var byIso={};ranked.forEach(function(d,i){d._rank=i+1;byIso[d.iso]=d;});
@@ -391,11 +429,10 @@ render();
 <script>
 (function(){
  var ISO3TO2={"JPN":"JP","BTN":"BT","IRN":"IR","ITA":"IT","MEX":"MX","YEM":"YE","ETH":"ET","THA":"TH","USA":"US","NZL":"NZ","ARG":"AR","NPL":"NP","IRQ":"IQ","PRT":"PT","NAM":"NA","ISL":"IS","PHL":"PH","TZA":"TZ","AUS":"AU","COL":"CO","BOL":"BO","MMR":"MM","PNG":"PG","ESP":"ES","MDG":"MG","CAN":"CA","PAK":"PK","KIR":"KI","BRA":"BR","AFG":"AF","VEN":"VE","IDN":"ID","RUS":"RU","IND":"IN","TUV":"TV","CHE":"CH","CHL":"CL","ZAF":"ZA","MNG":"MN","EST":"EE","MUS":"MU","SGP":"SG","KHM":"KH","ARE":"AE","DEU":"DE","TUR":"TR","FRA":"FR","WSM":"WS","SLB":"SB","VNM":"VN","UZB":"UZ","LAO":"LA","GRL":"GL","SRB":"RS","SEN":"SN","GBR":"GB","CHN":"CN","PER":"PE","DZA":"DZ","KOR":"KR","GRC":"GR","CRI":"CR","DNK":"DK","IRL":"IE","JOR":"JO","KEN":"KE","LBN":"LB","MDV":"MV","STP":"ST","ZMB":"ZM","ECU":"EC","ERI":"ER","AND":"AD","NOR":"NO","GEO":"GE","DMA":"DM","HTI":"HT","ALB":"AL","RWA":"RW","TJK":"TJ","SYC":"SC","MRT":"MR","LKA":"LK","AZE":"AZ","AUT":"AT","BIH":"BA","COK":"CK","CUB":"CU","CZE":"CZ","COD":"CD","FJI":"FJ","LSO":"LS","MNE":"ME","MOZ":"MZ","OMN":"OM","PLW":"PW","ROU":"RO","VCT":"VC","TON":"TO","TUN":"TN","TKM":"TM","UGA":"UG","UKR":"UA","VUT":"VU","SAU":"SA","KGZ":"KG","MLI":"ML","LBR":"LR","SUR":"SR","CYP":"CY","DJI":"DJ","SOM":"SO","LBY":"LY","SMR":"SM","CMR":"CM","MKD":"MK","MAR":"MA","PRY":"PY","BHR":"BH","GUY":"GY","KWT":"KW","QAT":"QA","VAT":"VA","BLR":"BY","SLV":"SV","CAF":"CF","LUX":"LU","SLE":"SL","COM":"KM","ISR":"IL","NER":"NE","PRK":"KP","BEL":"BE","LIE":"LI","NGA":"NG","GIN":"GN","GMB":"GM","SSD":"SS","BGD":"BD","EGY":"EG","SWE":"SE","NLD":"NL","BWA":"BW","FIN":"FI","ZWE":"ZW","LCA":"LC","NIC":"NI","LVA":"LV","HRV":"HR","MYS":"MY","SVN":"SI","GNQ":"GQ","GRD":"GD","KNA":"KN","MCO":"MC","KAZ":"KZ","TTO":"TT","GTM":"GT","URY":"UY","LTU":"LT","HUN":"HU","SWZ":"SZ","BRB":"BB","DOM":"DO","MLT":"MT","TWN":"TW","BLZ":"BZ","POL":"PL","MWI":"MW","SVK":"SK","BRN":"BN","BFA":"BF","PAN":"PA","TCD":"TD","NRU":"NR","BGR":"BG","HND":"HN","JAM":"JM","CIV":"CI","SYR":"SY","MDA":"MD","BHS":"BS","GHA":"GH","ARM":"AM","XKX":"XK"};
- var countries=(typeof ELITE!=="undefined"?ELITE:[]).map(function(d){return{name:d.name,code:ISO3TO2[d.iso]};}).filter(function(d){return d.code;})
-   .sort(function(a,b){return a.name.localeCompare(b.name);});
+ var VISITED=["FR","ES","US","CN","IT","TR","MX","GB","DE","JP","GR","AT","AE","TH","MY","PT","NL","CA","KR","CH","ID","VN","IN","EG","AU","BR","AR","PL","CZ","BE","SE","DK","NO","IE","HR","HU","SG","ZA","MA","PE","CO","CL","NZ","IS","IL","JO","KH","LK","NP","PH"];var countries=(typeof ELITE!=="undefined"?ELITE:[]).map(function(d){return{name:d.name,code:ISO3TO2[d.iso],pop:(d.fav+d.least)+(d.nlists||0)};}).filter(function(d){return d.code;}).sort(function(a,b){var ia=VISITED.indexOf(a.code),ib=VISITED.indexOf(b.code);if(ia>-1||ib>-1)return (ia<0?999:ia)-(ib<0?999:ib);return b.pop-a.pop;});
  var byCode={};countries.forEach(function(c){byCode[c.code]=c.name;});
  var SENTIMENTS=["amazing","good","meh"];var LEGACY_SENT={loved:"amazing",liked:"good",disliked:"meh"};
- var selected=[],user=null,client=null;
+ var selected=[],user=null,client=null,pending=null;
  function selIndex(code){for(var i=0;i<selected.length;i++)if(selected[i].code===code)return i;return -1;}
  function normEntry(e){var code=typeof e==="string"?e:(e&&e.code);if(!code||!byCode[code])return null;
   var raw=e&&e.sentiment;var sent=SENTIMENTS.indexOf(raw)>-1?raw:(LEGACY_SENT[raw]||"good");return{code:code,sentiment:sent};}
@@ -403,38 +440,89 @@ render();
  function status(t){$("lb-status").textContent=t||"";}
  function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
  function renderResults(){
+  if(pending){$("lb-results").innerHTML="";return;}
   var q=$("lb-search").value.trim().toLowerCase();
   var list=countries.filter(function(c){return selIndex(c.code)<0&&(!q||c.name.toLowerCase().indexOf(q)>-1);}).slice(0,q?12:8);
   $("lb-results").innerHTML=list.map(function(c){return '<button type="button" class="lb-chip" data-add="'+c.code+'">+ '+esc(c.name)+'</button>';}).join("")||'<span class="votes">No matches</span>';
  }
+ function sentRank(sent){return SENTIMENTS.indexOf(sent);}
+ function sortSelected(){selected=selected.map(function(e,i){return{e:e,i:i};})
+   .sort(function(a,b){return sentRank(a.e.sentiment)-sentRank(b.e.sentiment)||a.i-b.i;})
+   .map(function(x){return x.e;});}
  function renderRank(){
-  $("lb-rank").innerHTML=selected.map(function(entry,i){
-   var code=entry.code;
-   var opts=SENTIMENTS.map(function(v){return '<option value="'+v+'"'+(entry.sentiment===v?' selected':'')+'>'+v+'</option>';}).join("");
-   return '<li draggable="true" data-code="'+code+'"><span class="rk">'+(i+1)+'</span><span class="nm">'+esc(byCode[code]||code)+'</span>'+
-   '<select class="lb-sent" data-sentiment aria-label="How much did you like '+esc(byCode[code]||code)+'">'+opts+'</select>'+
-   '<button type="button" class="lb-icon" data-move="-1" aria-label="Move up" '+(i===0?'disabled':'')+'>↑</button>'+
-   '<button type="button" class="lb-icon" data-move="1" aria-label="Move down" '+(i===selected.length-1?'disabled':'')+'>↓</button>'+
-   '<button type="button" class="lb-icon" data-remove aria-label="Remove">×</button></li>';}).join("")||'<li class="votes">No countries yet — add a few above.</li>';
-  $("lb-save").disabled=!user||!selected.length;
+  sortSelected();
+  var html="",lastSent=null;
+  selected.forEach(function(entry,i){
+   if(entry.sentiment!==lastSent){lastSent=entry.sentiment;
+     html+='<div class="lb-group">'+entry.sentiment+'</div><ol class="lb-rank">';}
+   html+='<li data-code="'+entry.code+'"><span class="rk">'+(i+1)+'</span><span class="nm">'+esc(byCode[entry.code]||entry.code)+'</span>'+
+   '<button type="button" class="lb-icon" data-remove aria-label="Remove '+esc(byCode[entry.code]||entry.code)+'"'+(pending?' disabled':'')+'>×</button></li>';
+   var next=selected[i+1];
+   if(!next||next.sentiment!==entry.sentiment)html+='</ol>';
+  });
+  $("lb-rank").innerHTML=html||'<p class="votes">No countries yet.</p>';
+  $("lb-save").disabled=!user||!selected.length||!!pending;
+  $("lb-search").disabled=!!pending;
+  renderFlow();
   renderResults();
  }
- $("lb-search").addEventListener("input",renderResults);
- $("lb-results").addEventListener("click",function(e){var b=e.target.closest("[data-add]");if(!b)return;selected.push({code:b.dataset.add,sentiment:"good"});$("lb-search").value="";renderRank();});
- $("lb-rank").addEventListener("click",function(e){
-  var li=e.target.closest("li[data-code]");if(!li)return;var i=selIndex(li.dataset.code);if(i<0)return;
-  if(e.target.closest("[data-remove]"))selected.splice(i,1);
-  else{var b=e.target.closest("[data-move]");if(!b)return;var j=i+Number(b.dataset.move);if(j<0||j>=selected.length)return;var t=selected[i];selected[i]=selected[j];selected[j]=t;}
+ function renderFlow(){
+  var box=$("lb-flow");
+  if(!pending){box.hidden=true;box.innerHTML="";return;}
+  box.hidden=false;
+  var name=esc(byCode[pending.code]||pending.code);
+  if(!pending.sentiment){
+   box.innerHTML='<h3>How was '+name+'?</h3><div class="lb-sentrow">'+
+    SENTIMENTS.map(function(v){return '<button type="button" class="lb-sentbtn" data-sent="'+v+'">'+v.charAt(0).toUpperCase()+v.slice(1)+'</button>';}).join("")+
+    '</div><button type="button" class="lb-cancel" data-cancel>Cancel</button>';
+   return;
+  }
+  var mid=(pending.lo+pending.hi)>>1,other=pending.group[mid];
+  box.innerHTML='<h3>Which did you like more?</h3><div class="lb-vs">'+
+   '<button type="button" class="lb-vsbtn" data-vs="new">'+name+'</button>'+
+   '<button type="button" class="lb-vsbtn" data-vs="old">'+esc(byCode[other]||other)+'</button></div>'+
+   '<button type="button" class="lb-cancel" data-cancel>Cancel</button>';
+ }
+ function finishPending(){
+  var entry={code:pending.code,sentiment:pending.sentiment};
+  var at;
+  if(pending.group.length&&pending.lo<pending.group.length)at=selIndex(pending.group[pending.lo]);
+  else if(pending.group.length)at=selIndex(pending.group[pending.group.length-1])+1;
+  else{at=selected.length;
+   for(var i=0;i<selected.length;i++)if(sentRank(selected[i].sentiment)>sentRank(entry.sentiment)){at=i;break;}}
+  selected.splice(at,0,entry);
+  pending=null;$("lb-search").value="";status("");
   renderRank();
+ }
+ $("lb-search").addEventListener("input",renderResults);
+ $("lb-results").addEventListener("click",function(e){var b=e.target.closest("[data-add]");if(!b||pending)return;
+  pending={code:b.dataset.add,sentiment:null,group:[],lo:0,hi:0};renderRank();});
+ $("lb-flow").addEventListener("click",function(e){
+  if(!pending)return;
+  if(e.target.closest("[data-cancel]")){pending=null;renderRank();return;}
+  var sb=e.target.closest("[data-sent]");
+  if(sb&&!pending.sentiment){
+   pending.sentiment=sb.dataset.sent;
+   pending.group=selected.filter(function(x){return x.sentiment===pending.sentiment;})
+     .map(function(x){return x.code;});
+   pending.lo=0;pending.hi=pending.group.length;
+   if(!pending.group.length)finishPending();else renderRank();
+   return;
+  }
+  var vb=e.target.closest("[data-vs]");
+  if(vb&&pending.sentiment){
+   var mid=(pending.lo+pending.hi)>>1;
+   if(vb.dataset.vs==="new")pending.hi=mid;else pending.lo=mid+1;
+   if(pending.lo>=pending.hi)finishPending();else renderRank();
+  }
  });
- $("lb-rank").addEventListener("change",function(e){var sel=e.target.closest("select[data-sentiment]");if(!sel)return;
-  var li=e.target.closest("li[data-code]");var i=li?selIndex(li.dataset.code):-1;
-  if(i>-1&&SENTIMENTS.indexOf(sel.value)>-1)selected[i].sentiment=sel.value;});
- var dragCode=null;
- $("lb-rank").addEventListener("dragstart",function(e){var li=e.target.closest("li[data-code]");dragCode=li&&li.dataset.code;});
- $("lb-rank").addEventListener("dragover",function(e){if(dragCode)e.preventDefault();});
- $("lb-rank").addEventListener("drop",function(e){var li=e.target.closest("li[data-code]");if(!li||!dragCode)return;e.preventDefault();
-  var from=selIndex(dragCode),to=selIndex(li.dataset.code);if(from<0||to<0)return;var moved=selected.splice(from,1)[0];selected.splice(to,0,moved);dragCode=null;renderRank();});
+ $("lb-rank").addEventListener("click",function(e){
+  if(pending)return;
+  var li=e.target.closest("li[data-code]");if(!li)return;
+  if(!e.target.closest("[data-remove]"))return;
+  var i=selIndex(li.dataset.code);if(i<0)return;
+  selected.splice(i,1);renderRank();
+ });
  async function loadBoard(){
   if(!client)return;
   var r=await client.rpc("get_country_leaderboard");
@@ -467,9 +555,9 @@ render();
   var r=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
   if(r.error)status(r.error.message);
  });
- $("lb-signout").addEventListener("click",async function(){if(client)await client.auth.signOut();selected=[];setUser(null);status("Signed out.");});
+ $("lb-signout").addEventListener("click",async function(){if(client)await client.auth.signOut();selected=[];pending=null;setUser(null);status("Signed out.");});
  $("lb-save").addEventListener("click",async function(){
-  if(!client||!user||!selected.length)return;$("lb-save").disabled=true;status("Saving…");
+  if(!client||!user||!selected.length||pending)return;sortSelected();$("lb-save").disabled=true;status("Saving…");
   var meta=user.user_metadata||{};
   var r=await client.from("rankings").upsert({user_id:user.id,country_code:selected[0].code,ranking:selected.map(function(e){return{code:e.code,sentiment:e.sentiment};}),
     display_name:meta.full_name||meta.name||null,avatar_url:meta.avatar_url||meta.picture||null},{onConflict:"user_id"});
