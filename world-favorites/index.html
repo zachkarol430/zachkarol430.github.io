@@ -232,8 +232,8 @@ function votes(d){return d.fav+d.least;}
 function row(d,i,max){
   var a=adj(d), w=Math.max(3,Math.round(Math.abs(a)/max*64));
   var low=(mode==="elite"&&votes(d)<5&&(d.nlists||0)<2);
-  var meta=(mode==="europe")?((votes(d)===0?"rankings only":d.fav+" fav · "+d.least+" least")+" · "+Math.round(d.nlists)+(Math.round(d.nlists)===1?" list":" lists")):
-    (votes(d)===0?"rankings only · "+Math.round(d.nlists)+(Math.round(d.nlists)===1?" list":" lists"):d.fav+" fav · "+d.least+" least"+(d.nlists?" · "+Math.round(d.nlists)+(Math.round(d.nlists)===1?" list":" lists"):""));
+  var meta=(mode==="europe")?((votes(d)===0?"rankings only":Math.round(d.fav)+" fav · "+Math.round(d.least)+" least")+" · "+Math.round(d.nlists)+(Math.round(d.nlists)===1?" list":" lists")):
+    (votes(d)===0?"rankings only · "+Math.round(d.nlists)+(Math.round(d.nlists)===1?" list":" lists"):Math.round(d.fav)+" fav · "+Math.round(d.least)+" least"+(d.nlists?" · "+Math.round(d.nlists)+(Math.round(d.nlists)===1?" list":" lists"):""));
   var sc=(a>0?"+":"")+a.toFixed(2);
   return "<li"+(low?" class='low'":"")+"><span class='rk'>"+i+"</span><span class='nm'><span>"+d.name+(low?" †":"")+"</span>"+
     "<span class='votes'>"+meta+"</span></span>"+
