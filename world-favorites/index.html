@@ -314,6 +314,10 @@ body[data-mode="yours"] h1,body[data-mode="yours"] .sub{display:none}
 .passport-actions{display:flex;gap:8px;align-items:center}
 .passport-pct{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 14px;font-weight:700;font-variant-numeric:tabular-nums}
 .passport-pct b{background:#4a3d22;color:#f6e7bd;border-radius:999px;padding:2px 10px;margin-right:8px}
+.passport-signin{font:inherit;font-weight:700;border:1px solid var(--gold);background:var(--gold);color:#16162e;border-radius:999px;padding:9px 18px;min-height:44px;cursor:pointer}
+.passport-auth-status{color:var(--muted);font-size:.92rem;margin:8px 0 0}
+body[data-view="profile"] .lb-head{display:flex!important}
+body[data-view="profile"] .lb-profile{display:flex!important}
 .passport-share{font:inherit;font-weight:650;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:9px 18px;min-height:44px;cursor:pointer}
 .passport-big{font-size:clamp(3.4rem,13vw,5.2rem);font-weight:800;line-height:1;letter-spacing:-.04em;margin:18px 0 4px;font-variant-numeric:tabular-nums}
 .passport-big span{color:var(--muted);font-size:.48em;font-weight:600;letter-spacing:-.02em}
@@ -384,6 +388,15 @@ body[data-view="profile"] #lb-flow,body[data-view="profile"] #lb-rank,body[data-
 body[data-view="profile"] #lb-wantlist,body[data-view="profile"] .lb-share-row,body[data-view="profile"] #lb-aggregate-col{display:none!important}
 body[data-view="profile"] .profile-only{display:block;margin-top:22px}
 body[data-view="profile"] #lb-friends{display:block!important}
+.lb-addfriend{font:inherit;font-weight:700;border:1px solid var(--green);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer;flex:none}
+.lb-addfriend[disabled]{opacity:.55;cursor:default;border-color:var(--line)}
+.lb-person{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.lb-person .nm{font-weight:650;min-width:0}
+.lb-person .votes{margin-left:auto;flex:none}
+#lb-friend-results{margin-top:6px}
+.lb-username-row{display:flex;gap:8px;align-items:flex-end;margin:14px 0 4px}
+.lb-username-row>div{flex:1;min-width:0}
+.lb-username-row .lb-btn{flex:none;width:auto}
 @media(max-width:700px){.bottomnav button{padding:9px 12px;flex:1}}
 </style>
 
@@ -482,10 +495,12 @@ body[data-view="daily"] #rank-yours,body[data-view="daily"] #rank-grid,body[data
 <section class="passport" aria-label="Your passport">
  <div class="passport-top"><span class="passport-label">Your passport</span>
  <span class="passport-actions">
+ <button class="passport-signin" id="passport-signin" type="button">Sign in</button>
  <button class="passport-share" id="passport-share" type="button">Share</button></span></div>
  <div class="passport-big"><span id="passport-count" style="color:inherit;font-size:1em">0</span> <span>/ 196</span></div>
  <div class="passport-rule"></div>
  <p class="passport-sub">countries visited</p>
+ <p class="passport-auth-status" id="passport-auth-status" role="status">Sign in to load your saved ranking.</p>
 </section>
 <div class="toggle" role="group" aria-label="Views">
   <button id="btn-yours" aria-pressed="true">Personal</button>
@@ -507,7 +522,7 @@ body[data-view="daily"] #rank-yours,body[data-view="daily"] #rank-grid,body[data
  <div class="lb-head"><div><h2 id="lb-title">Your ranking</h2><p>Add where you've been. Rank it. Share it.</p></div>
  <div><button class="lb-btn" id="lb-signin" type="button">Sign in with Google</button>
  <button class="lb-btn secondary" id="lb-signout" type="button" hidden>Sign out</button></div></div>
- <div class="lb-profile"><img class="lb-avatar" id="lb-avatar" alt="" referrerpolicy="no-referrer" hidden><span class="lb-avatar-fallback" id="lb-avatar-fallback" aria-hidden="true" hidden></span><p class="lb-status" id="lb-user" role="status"></p></div>
+ <div class="lb-profile"><img class="lb-avatar" id="lb-avatar" alt="" referrerpolicy="no-referrer" hidden><span class="lb-avatar-fallback" id="lb-avatar-fallback" aria-hidden="true" hidden></span><p class="lb-status" id="lb-user" role="status">Sign in to save your ranking.</p></div>
  <div class="lb-cols">
   <div id="lb-yours-col"><div class="lb-share-hero" aria-labelledby="lb-share-title">
     <canvas class="lb-share-preview" id="lb-share-preview" width="540" height="675" role="img" aria-label="Preview of your share card"></canvas>
@@ -551,13 +566,20 @@ zachkarol.com/world-favorites</pre>
     <p class="lb-status" id="lb-card-status" role="status"></p>
    </dialog></div>
   <div id="lb-aggregate-col"><h2>What people here think</h2><p>Countries ranked by everyone here.</p><ol class="lb-board" id="lb-board"><li>Loading…</li></ol>
-  <h2 style="margin-top:22px">Most countries visited</h2><p>By saved ranking size.</p><ol class="lb-board" id="lb-most"><li>Loading…</li></ol></div>
+  <h2 style="margin-top:22px">Most countries visited</h2><p>By saved ranking size. Tap Add to compare with someone.</p><ol class="lb-board" id="lb-most"><li>Loading…</li></ol></div>
  </div>
- <div class="lb-friends" id="lb-friends" hidden>
-  <h2>Friends</h2><p>Compare your ranking with friends who shared their link.</p>
+ <div class="lb-friends" id="lb-friends">
+  <h2>Friends</h2><p>Search by name or username, tap Add on Most countries visited, or open a friend's share link.</p>
+  <label for="lb-friend-search">Add a friend</label>
+  <input id="lb-friend-search" type="search" placeholder="Search name or @username…" autocomplete="off">
+  <div id="lb-friend-results"></div>
+  <p class="lb-status" id="lb-friend-status" role="status"></p>
+  <div class="lb-username-row"><div><label for="lb-username">Your username</label>
+  <input id="lb-username" type="text" placeholder="@zach" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+  <button class="lb-btn secondary" id="lb-username-save" type="button">Save</button></div>
   <div id="lb-compare"></div>
  </div>
-<div class="profile-only"><h2>Friends &amp; photos</h2><p>Share your ranking link to compare with friends. Add a photo for each of your top 5 countries above.</p></div>
+<div class="profile-only"><h2>Friends &amp; photos</h2><p>Add friends above so they can find you by username. Add a photo for each of your top 5 countries above.</p></div>
 </section>
 <div class="grid" id="rank-grid" hidden>
   <section><h2 id="top-title">Top 25</h2><ol class="ranklist" id="top"></ol></section>
@@ -1098,7 +1120,7 @@ render();
  var countries=(typeof ELITE!=="undefined"?ELITE:[]).map(function(d){return{name:d.name,code:ISO3TO2[d.iso],pop:(d.fav+d.least)+(d.nlists||0)};}).filter(function(d){return d.code;}).concat(EXTRA).sort(function(a,b){var ia=VISITED.indexOf(a.code),ib=VISITED.indexOf(b.code);if(ia>-1||ib>-1)return (ia<0?999:ia)-(ib<0?999:ib);return b.pop-a.pop;});
  var byCode={};countries.forEach(function(c){byCode[c.code]=c.name;});
  var SENTIMENTS=["amazing","good","meh"];var LEGACY_SENT={loved:"amazing",liked:"good",disliked:"meh"};
- var selected=[],user=null,client=null,pending=null,loadedFor=null,friends=[],friendData={},friendError=false,want=[];
+ var selected=[],user=null,client=null,pending=null,loadedFor=null,friends=[],friendData={},friendError=false,want=[],mostRows=[],lastFriendResults=[],friendSearchTimer=null,myUsername=null;
  function selIndex(code){for(var i=0;i<selected.length;i++)if(selected[i].code===code)return i;return -1;}
  function normEntry(e){var code=typeof e==="string"?e:(e&&e.code);if(!code||!byCode[code])return null;
   var raw=e&&e.sentiment;var sent=SENTIMENTS.indexOf(raw)>-1?raw:(LEGACY_SENT[raw]||"good");return{code:code,sentiment:sent};}
@@ -1247,8 +1269,8 @@ render();
  }
  function renderCompare(){
   var box=$("lb-friends");if(!box)return;
-  box.hidden=!friends.length||(typeof mode!=="undefined"&&mode!=="yours");
-  if(!friends.length){$("lb-compare").innerHTML="";return;}
+  box.hidden=(typeof mode!=="undefined"&&mode!=="yours");
+  if(!friends.length){$("lb-compare").innerHTML='<p class="votes">No friends yet — search above or tap Add on Most countries visited.</p>';return;}
   var mine={};selected.forEach(function(e,i){mine[e.code]=i+1;});
   $("lb-compare").innerHTML=friends.map(function(id){
    var d=friendData[id];
@@ -1279,15 +1301,77 @@ render();
   }));
   renderCompare();
  }
+ function friendStatus(t){var el=$("lb-friend-status");if(el)el.textContent=t||"";}
+ function addFriendBtn(d){
+  if(user&&d.id===user.id)return '<button type="button" class="lb-addfriend" disabled>You</button>';
+  if(friends.indexOf(d.id)>-1)return '<button type="button" class="lb-addfriend" disabled>Friends</button>';
+  return '<button type="button" class="lb-addfriend" data-add-friend="'+esc(d.id)+'" data-add-name="'+esc(shortName(d.name))+'" aria-label="Add '+esc(shortName(d.name))+' as a friend">Add</button>';
+ }
+ function personNameHtml(d){
+  return '<span class="nm">'+esc(shortName(d.name))+(d.username?' <span class="votes">@'+esc(d.username)+'</span>':'')+'</span>';
+ }
+ function addFriend(id,name){
+  if(!/^[0-9a-f-]{36}$/i.test(id||""))return;
+  if(user&&id===user.id){friendStatus("That's you.");return;}
+  if(friends.indexOf(id)>-1){friendStatus((name||"They")+" is already your friend.");return;}
+  friends.push(id);saveFriendsLocal();
+  friendStatus("Added "+(name||"friend")+" — comparison below in Profile.");
+  renderMost();renderFriendResults();loadFriends();
+ }
+ function renderMost(){
+  var el=$("lb-most");if(!el)return;
+  el.innerHTML=mostRows.length?mostRows.map(function(d,i){
+   return '<li><span class="rk">'+(i+1)+'</span>'+avatarHtml(d.name,d.avatar_url)+personNameHtml(d)+'<span class="votes">'+d.count+(d.count===1?' country':' countries')+'</span>'+addFriendBtn(d)+'</li>';
+  }).join(""):"<li>No saved rankings yet — be first.</li>";
+ }
  async function loadMost(){
   try{
    var rows=await rpcRows("get_most_visited",{});
-   rows=(rows||[]).map(function(d){return{name:d.display_name,avatar_url:d.avatar_url||null,count:Number(d.visited_count!=null?d.visited_count:d.count||0)};})
-     .filter(function(d){return d.count>0;}).sort(function(a,b){return b.count-a.count;});
-   $("lb-most").innerHTML=rows.length?rows.map(function(d,i){
-     return '<li><span class="rk">'+(i+1)+'</span>'+avatarHtml(d.name,d.avatar_url)+'<span class="nm">'+esc(shortName(d.name))+'</span><span class="votes">'+d.count+(d.count===1?' country':' countries')+'</span></li>';
-   }).join(""):"<li>No saved rankings yet — be first.</li>";
-  }catch(e){$("lb-most").innerHTML="<li>No saved rankings yet — be first.</li>";}
+   mostRows=(rows||[]).map(function(d){return{id:d.user_id,name:d.display_name,username:d.username||null,avatar_url:d.avatar_url||null,count:Number(d.visited_count!=null?d.visited_count:d.count||0)};})
+     .filter(function(d){return d.count>0&&/^[0-9a-f-]{36}$/i.test(d.id||"");}).sort(function(a,b){return b.count-a.count;});
+  }catch(e){mostRows=[];}
+  renderMost();
+ }
+ function renderFriendResults(){
+  var el=$("lb-friend-results");if(!el)return;
+  el.innerHTML=lastFriendResults.map(function(d){
+   return '<div class="lb-person">'+avatarHtml(d.name,d.avatar_url)+personNameHtml(d)+'<span class="votes">'+d.count+(d.count===1?' country':' countries')+'</span>'+addFriendBtn(d)+'</div>';
+  }).join("");
+ }
+ async function searchPeople(q){
+  var norm=q.trim().toLowerCase().replace(/^@/,"");
+  if(norm.length<2){lastFriendResults=[];renderFriendResults();friendStatus(q.trim()?"Type at least 2 letters.":"");return;}
+  friendStatus("Searching…");
+  var rows=null;
+  try{rows=await rpcRows("search_people",{p_query:norm});}
+  catch(e){rows=null;}
+  if(!Array.isArray(rows)){
+   /* search_people not enabled yet: fall back to the most-visited board */
+   if(!mostRows.length)await loadMost();
+   rows=mostRows.filter(function(d){
+    return shortName(d.name).toLowerCase().indexOf(norm)>-1||String(d.username||"").toLowerCase().indexOf(norm)>-1;
+   });
+  }else{
+   rows=rows.map(function(d){return{id:d.user_id,name:d.display_name,username:d.username||null,avatar_url:d.avatar_url||null,count:Number(d.visited_count||0)};})
+     .filter(function(d){return /^[0-9a-f-]{36}$/i.test(d.id||"");});
+  }
+  lastFriendResults=rows.slice(0,10);renderFriendResults();
+  friendStatus(lastFriendResults.length?"":"No one found — they need a saved ranking first.");
+ }
+ async function saveUsername(){
+  var raw=($("lb-username").value||"").trim().toLowerCase().replace(/^@/,"");
+  if(!/^[a-z0-9_]{3,20}$/.test(raw)){friendStatus("Username: 3–20 letters, numbers, or _.");return;}
+  if(!client||!user){friendStatus("Sign in first, then set your username.");return;}
+  friendStatus("Saving username…");
+  var r=await client.from("rankings").update({username:raw}).eq("user_id",user.id).select("user_id");
+  if(r.error){
+   friendStatus(r.error.code==="23505"?"@"+raw+" is taken.":(/username|column/i.test(r.error.message||"")?"Username not enabled yet.":"Could not save username — try again."));
+   return;
+  }
+  if(!r.data||!r.data.length){friendStatus("Save a ranking first, then set your username.");return;}
+  myUsername=raw;$("lb-username").value="@"+raw;
+  friendStatus("Username saved — friends can search @"+raw+".");
+  loadMost();
  }
  function renderResults(){
   if(pending){$("lb-results").innerHTML="";return;}
@@ -1408,18 +1492,25 @@ render();
   var uid=user.id;
   var r=await client.from("rankings").select("ranking").eq("user_id",uid).maybeSingle();
   if(!user||user.id!==uid)return; /* account switched mid-load: drop stale result */
-  if(r.error){status("Could not load your ranking.");return;}
+  if(r.error){loadedFor=null;status("Could not load your ranking — tap Profile to retry.");var pas2=$("passport-auth-status");if(pas2)pas2.textContent="Could not load your ranking. Check connection and reopen Profile.";renderRank();return;}
   if(r.data&&Array.isArray(r.data.ranking)&&r.data.ranking.length){
    var seen={};selected=r.data.ranking.map(normEntry).filter(function(e){if(!e||seen[e.code])return false;seen[e.code]=1;return true;});
   }else if(!selected.length){selected=loadDraft();}
   /* no saved ranking: keep any draft built before sign-in */
+  try{
+   var ur=await client.from("rankings").select("username").eq("user_id",uid).maybeSingle();
+   if(user&&user.id===uid&&!ur.error&&ur.data&&ur.data.username){
+    myUsername=ur.data.username;var ui=$("lb-username");if(ui)ui.value="@"+myUsername;
+   }
+  }catch(e){}
+  var pas3=$("passport-auth-status");if(pas3&&user)pas3.textContent="Signed in as "+shortName(((user.user_metadata||{}).full_name)||((user.user_metadata||{}).name))+".";
   renderRank();
  }
  function setUser(u){
   var prevId=user?user.id:null,nextId=u?u.id:null;
-  user=u;$("lb-signin").hidden=!!u;$("lb-signout").hidden=!u;
+  user=u;$("lb-signin").hidden=!!u;$("lb-signout").hidden=!u;var ps=$("passport-signin");if(ps)ps.hidden=!!u;
   var meta=(u&&u.user_metadata)||{};
-  $("lb-user").textContent=u?("Signed in as "+shortName(meta.full_name||meta.name)):"Sign in to save your ranking.";
+  var authMsg=u?("Signed in as "+shortName(meta.full_name||meta.name)):"Sign in to save your ranking.";$("lb-user").textContent=authMsg;var pas=$("passport-auth-status");if(pas)pas.textContent=u?(authMsg+" Loading your ranking…"):"Sign in to load your saved ranking.";
   var av=$("lb-avatar"),avf=$("lb-avatar-fallback"),avUrl=u?(meta.avatar_url||meta.picture||""):"";
   if(av){av.hidden=true;av.removeAttribute("src");}
   if(avf)avf.hidden=true;
@@ -1429,19 +1520,18 @@ render();
    av.src=avUrl;
   }else if(u&&avf){avf.textContent=shortName(meta.full_name||meta.name).charAt(0).toUpperCase();avf.hidden=false;}
   if(u&&friends.indexOf(u.id)>-1){friends=friends.filter(function(x){return x!==u.id;});saveFriendsLocal();}
-  if(prevId!==nextId){
-   pending=null;
-   if(nextId&&loadedFor!==nextId){loadedFor=nextId;if(prevId)selected=[];renderRank();loadMine();return;}
-   if(!nextId){loadedFor=null;selected=loadDraft();}
-  }
+  if(prevId!==nextId){myUsername=null;var ui2=$("lb-username");if(ui2)ui2.value="";renderMost();renderFriendResults();}
+  if(nextId&&loadedFor!==nextId){pending=null;loadedFor=nextId;if(prevId&&prevId!==nextId)selected=[];renderRank();loadMine();return;}
+  if(prevId!==nextId&&!nextId){pending=null;loadedFor=null;selected=loadDraft();}
   renderRank();
  }
  if(window.supabase){
   client=window.supabase.createClient("https://zookfvdnyenwiktihqym.supabase.co","sb_publishable_8uHduhwbIRQWgBqExdZjGQ__TCkj099");
-  client.auth.getSession().then(function(r){setUser(r.data.session?r.data.session.user:null);});
+  client.auth.getSession().then(function(r){setUser(r.data&&r.data.session?r.data.session.user:null);}).catch(function(){setUser(null);});
   client.auth.onAuthStateChange(function(_e,session){setUser(session?session.user:null);});
   loadBoard();
  }else{$("lb-user").textContent="Sign-in unavailable — check connection.";selected=loadDraft();renderRank();loadBoard();}
+ var psb=$("passport-signin");if(psb)psb.addEventListener("click",function(){$("lb-signin").click();});
  $("lb-signin").addEventListener("click",async function(){
   if(!client)return;
   if(location.protocol!=="https:"&&location.protocol!=="http:"){status("Sign-in needs the live site.");return;}
@@ -1685,8 +1775,21 @@ render();
  $("lb-compare").addEventListener("click",function(e){
   var b=e.target.closest("[data-unfriend]");if(!b)return;
   friends=friends.filter(function(x){return x!==b.dataset.unfriend;});
-  delete friendData[b.dataset.unfriend];saveFriendsLocal();renderCompare();
+  delete friendData[b.dataset.unfriend];saveFriendsLocal();renderCompare();renderMost();renderFriendResults();
  });
+ $("lb-most").addEventListener("click",function(e){
+  var b=e.target.closest("[data-add-friend]");if(b)addFriend(b.dataset.addFriend,b.dataset.addName);
+ });
+ $("lb-friend-results").addEventListener("click",function(e){
+  var b=e.target.closest("[data-add-friend]");if(b)addFriend(b.dataset.addFriend,b.dataset.addName);
+ });
+ $("lb-friend-search").addEventListener("input",function(e){
+  clearTimeout(friendSearchTimer);
+  var q=e.target.value;
+  friendSearchTimer=setTimeout(function(){searchPeople(q);},250);
+ });
+ $("lb-username-save").addEventListener("click",saveUsername);
+ $("lb-username").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();saveUsername();}});
  $("lb-wantlist").addEventListener("click",function(e){var b=e.target.closest("[data-unwant]");if(b)toggleWant(b.dataset.unwant);});
  $("lb-photos").addEventListener("change",function(e){var inp=e.target.closest("[data-photo-code]");if(inp&&inp.files&&inp.files[0])handlePhotoFile(inp.dataset.photoCode,inp.files[0]);});
  $("lb-photos").addEventListener("click",function(e){var b=e.target.closest("[data-photo-remove]");if(!b)return;delete photos[b.dataset.photoRemove];savePhotos();status("Photo removed.");renderPhotos();});
