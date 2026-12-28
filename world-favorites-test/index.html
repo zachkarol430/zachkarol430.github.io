@@ -84,11 +84,13 @@ a{color:var(--green)}
 .lb-board .votes{margin-left:auto}
 .lb-dot{display:block;width:10px;height:10px;border-radius:50%;background:#dc2626;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.55);transform:translateY(50%);pointer-events:none}
 .maplibregl-marker{pointer-events:none}
-/* MapHelpers tooltip: inline nowrap + unclamped left clipped at map edge */
-.map .maplibregl-map>div.wf-tooltip{white-space:normal!important;overflow-wrap:break-word;max-width:min(260px,calc(100% - 16px))!important;line-height:1.35;transition:none!important;animation:none!important}
+/* Map hover tooltip removed: tapping a country opens its country sheet
+   instead. The MapHelpers tooltip div stays in the DOM, permanently hidden,
+   only as an invisible data lookup the tap bridge reads the country from.
+   The red visited dots are separate map markers and are unaffected. */
+.map .maplibregl-map>div.wf-tooltip:not(.maplibregl-marker){display:none!important}
 /* tooltip/marker overlays appear instantly, no slide/fade-in from MapHelpers */
 .map .maplibregl-map>div:not(.maplibregl-canvas-container):not(.maplibregl-control-container){transition:none!important;animation:none!important}
-.map.wf-tooltip-hidden .maplibregl-map>div.wf-tooltip{opacity:0!important;visibility:hidden!important}
 button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .lb-visited{font-weight:700;margin:12px 0 8px}.lb-share-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .lb-friends{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
@@ -374,6 +376,8 @@ body[data-view="profile"] #lb-flow,body[data-view="profile"] #lb-rank,body[data-
 body[data-view="profile"] .lb-share-row,body[data-view="profile"] #lb-aggregate-col{display:none!important}
 body[data-view="profile"] .profile-only{display:block;margin-top:22px}
 body[data-view="profile"] #lb-friends{display:block!important}
+body[data-view="profile"] details.lb-compare-box{display:block!important}
+body[data-view="profile"] details.lb-person-full{display:block!important}
 .lb-addfriend{font:inherit;font-weight:700;border:1px solid var(--green);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer;flex:none}
 .lb-addfriend[disabled]{opacity:.55;cursor:default;border-color:var(--line)}
 .lb-addfriend.following{background:var(--green);color:#fff}
@@ -415,6 +419,26 @@ details.lb-compare-box{margin-top:8px;border:0;background:transparent;box-shadow
 .lb-cmp-label{margin:10px 0 0;font-size:.85rem;color:var(--muted);font-weight:650}
 #lb-person-dialog{border:1px solid var(--line);border-radius:22px;background:#14142c;color:#f5f1e6;max-width:min(440px,92vw);width:100%;padding:0;max-height:88dvh}
 #lb-person-dialog::backdrop{background:rgba(4,4,14,.72)}
+#lb-country-dialog{border:1px solid var(--line);border-radius:22px;background:#14142c;color:#f5f1e6;max-width:min(440px,92vw);width:100%;padding:0;max-height:88dvh}
+#lb-country-dialog::backdrop{background:rgba(4,4,14,.72)}
+.lb-country-head{display:flex;align-items:center;gap:14px}
+.lb-country-flag{font-size:3rem;line-height:1;flex:none}
+.lb-country-head h2{margin:0;font-size:1.55rem}
+.lb-country-status{margin:14px 0 2px;color:var(--muted);font-size:.95rem}
+.lb-scores{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0 4px}
+.lb-score-cell{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;min-width:0}
+.lb-circle{position:relative;width:62px;height:62px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:1.22rem;font-weight:800;background:rgba(255,255,255,.05);color:#f5f1e6}
+.lb-circle.empty{border-color:var(--line);color:var(--muted)}
+.lb-badge{position:absolute;right:-5px;bottom:-5px;background:var(--gold);color:#171106;border:2px solid #14142c;border-radius:999px;font-size:.66rem;font-weight:800;line-height:1;padding:3px 6px}
+.lb-circle.empty .lb-badge{background:#3a3a5e;color:#a8a3b8}
+.lb-score-label{font-size:.78rem;font-weight:650}
+.lb-score-sub{font-size:.66rem;color:var(--muted);line-height:1.3}
+.lb-info{margin:14px 0 0;border-top:1px solid var(--line)}
+.lb-info>div{display:flex;justify-content:space-between;gap:16px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.lb-info dt{color:var(--muted);flex:none}
+.lb-info dd{margin:0;font-weight:600;text-align:right}
+.lb-country-add{display:block;width:100%;margin-top:16px;padding:13px;border:0;border-radius:14px;background:var(--green,#14532d);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+
 .lb-person-card{padding:22px;overflow:auto;max-height:88dvh}
 .lb-person-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
 .lb-person-photo{width:112px;height:112px;border-radius:50%;object-fit:cover;background:var(--line)}
@@ -429,6 +453,11 @@ details.lb-compare-box{margin-top:8px;border:0;background:transparent;box-shadow
 .lb-person-rank li{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
 .lb-person-rank .rk{color:var(--muted);font-weight:750;min-width:2ch;text-align:right}
 .lb-person-rank .sent{margin-left:auto;color:var(--muted);text-transform:capitalize;font-size:.88rem}
+.lb-person-full{margin:12px 0 0;border:0;background:transparent;padding:0}
+.lb-person-full>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.06);font-weight:650;font-size:.95rem}
+.lb-person-full>summary::-webkit-details-marker{display:none}
+.lb-person-full>summary:after{content:" \25BE";color:var(--muted)}
+.lb-person-full[open]>summary:after{content:" \25B4"}
 .lb-person-actions{display:flex;gap:8px;justify-content:center;margin-top:16px}
 .lb-person-close{position:absolute;top:10px;right:12px;background:none;border:0;color:inherit;font-size:1.4rem;cursor:pointer;min-width:44px;min-height:44px}
 .lb-username-row .lb-btn{flex:none;width:auto}
@@ -1354,6 +1383,33 @@ body.dg-typing .dg-card{contain:none}
  background:rgba(7,20,38,.97);box-shadow:0 -12px 40px rgba(0,0,0,.55)}
 #dg-kb-spacer{flex:none;width:100%;padding:0}
 </style>
+<style id="wf-profile-width-fix">
+/* Profile half-width fix (Dec 28): the avatar preset row is a nowrap
+   flex row of ~12 presets (~900px of min-content). It reaches the
+   Profile header through .lb-avatar-presets inside .lb-avatar-controls,
+   a flex item of .lb-profile, and nothing in that chain had
+   min-width:0, so the flex items refused to shrink below the row's
+   min-content and forced the page ~2.4x wider than the phone; iOS
+   then renders Profile squeezed to about half width. Let the chain
+   shrink, keep the preset row scrolling inside its own box, scope the
+   dialog-sized 112px person photo out of list rows, pin the compare
+   table to fixed layout, and clip horizontal overflow for the whole
+   Profile view so no child can widen the page again. */
+body[data-view="profile"]{overflow-x:clip}
+body[data-view="profile"] main{overflow-x:clip}
+body[data-view="profile"] .lb{overflow-x:clip}
+body[data-view="profile"] .lb-profile{flex-wrap:wrap}
+body[data-view="profile"] .lb-profile>*{min-width:0}
+body[data-view="profile"] .lb-avatar-controls{flex:1 1 100%;width:100%;min-width:0}
+.lb-avatar-presets{flex:1 1 100%;min-width:0;max-width:100%}
+.lb-preset-row{max-width:100%;overflow-x:auto}
+body[data-view="profile"] .lb-friends,body[data-view="profile"] #lb-compare,body[data-view="profile"] #lb-friend-results{min-width:0;max-width:100%}
+body[data-view="profile"] .lb-friend{min-width:0;max-width:100%}
+body[data-view="profile"] .lb-top-chips{max-width:100%}
+.lb-cmp-table{table-layout:fixed;max-width:100%}
+.lb-cmp-table td:first-child{overflow-wrap:anywhere}
+.lb-person .lb-person-photo,.lb-person .lb-person-photo-fallback,.lb-friend-head .lb-person-photo,.lb-friend-head .lb-person-photo-fallback{width:40px;height:40px;font-size:1rem;flex:none}
+</style>
 </head><body data-mode="yours" data-view="passport"><script>document.body.dataset.view=window.__wfBootView||document.body.dataset.view;</script><main>
 <header class="appbar">
  <span class="appbar-brand">World Favorites</span>
@@ -1470,6 +1526,7 @@ zachkarol.com/world-favorites</pre>
   <div id="lb-compare"></div>
  </div>
 <dialog id="lb-person-dialog" aria-labelledby="lb-person-name"><div class="lb-person-card" id="lb-person-card"></div></dialog>
+<dialog id="lb-country-dialog" aria-labelledby="lb-country-name"><div class="lb-person-card" id="lb-country-card"></div></dialog>
 <div class="profile-only"><h2>Following &amp; photos</h2><p>Set a username above so people can find and follow you. Add a photo for each of your top 5 countries above.</p></div>
 </section>
 <div class="grid" id="rank-grid" hidden>
@@ -1638,6 +1695,42 @@ individual press interviews, and ranked lists from
  <button type="button" id="bn-profile"><span class="bn-ico" aria-hidden="true">○</span>Profile</button>
  <button type="button" id="bn-daily"><span class="bn-ico" aria-hidden="true">◆</span>Daily</button>
 </nav>
+<style id="wf-nav-hit-fix">
+/* Bottom tabs, no dead zones (user: "Why can't I press between the
+   tabs"): the bar used gap/padding layout with pill buttons capped at
+   max-width:128px, so the gaps between pills, the bar's padding, and
+   (on wide screens) everything outside the centered 4x128px cluster
+   belonged to the nav container and swallowed taps. Now each button
+   IS a full quarter of the bar (flex:1, no max-width, no gaps, no
+   horizontal padding); the pill look moves to an inset ::before so
+   the visual design is unchanged. z-index:400 lifts the bar above
+   every in-page layer that could sit over it (Daily dock z-300,
+   keyboard form z-80); only modal dialogs (top layer) stay above,
+   intentionally. The hidden map tooltip can never intercept taps. */
+.bottomnav{gap:0!important;padding:6px 0 calc(6px + env(safe-area-inset-bottom))!important;justify-content:stretch!important;z-index:400!important}
+.bottomnav button{flex:1 1 0!important;max-width:none!important;min-width:0!important;height:52px;margin:0!important;padding:6px 2px!important;border-radius:0!important;background:transparent!important;position:relative;isolation:isolate}
+.bottomnav button::before{content:"";position:absolute;inset:2px 6px;border-radius:999px;background:transparent;z-index:-1}
+.bottomnav button[aria-current="page"]{background:transparent!important}
+.bottomnav button[aria-current="page"]::before{background:var(--gold)}
+.wf-tooltip{pointer-events:none!important}
+</style>
+<script>
+/* Bottom tabs: taps that land on the nav bar itself (its top/bottom
+   padding strips) select the tab whose quarter of the bar was
+   tapped, so no point of the bar is dead. Button taps keep using
+   their own click handlers. */
+(function(){
+ var nav=document.querySelector(".bottomnav");if(!nav)return;
+ var ids=["bn-passport","bn-map","bn-profile","bn-daily"];
+ nav.addEventListener("click",function(e){
+  if(e.target!==nav)return;
+  var r=nav.getBoundingClientRect();if(!r.width)return;
+  var i=Math.floor((e.clientX-r.left)/r.width*4);
+  if(i<0)i=0;if(i>3)i=3;
+  var b=document.getElementById(ids[i]);if(b)b.click();
+ });
+})();
+</script>
 <script>
 (function(){
  var views={passport:"bn-passport",map:"bn-map",profile:"bn-profile",daily:"bn-daily"};
@@ -1646,7 +1739,7 @@ individual press interviews, and ranked lists from
   if(switching)return;switching=true;
   if(view==="leaderboard"){view="map";var lb0=document.getElementById("btn-leaderboard");if(lb0)lb0.click();}
   if(!views[view])view="passport";
-  var modeBtn=view==="map"?null:"btn-yours";
+  var modeBtn=(view==="map"||document.body.dataset.view!=="map")?null:"btn-yours";
   if(modeBtn){var b=document.getElementById(modeBtn);if(b)b.click();}
   document.body.dataset.view=view;
   document.querySelectorAll(".bottomnav button").forEach(function(x){x.removeAttribute("aria-current");});
@@ -1667,7 +1760,16 @@ individual press interviews, and ranked lists from
   window.scrollTo(0,0);switching=false;
   if(view==="map"){requestAnimationFrame(function(){requestAnimationFrame(function(){
    window.dispatchEvent(new Event("resize"));
-   if(window.__redrawMap)window.__redrawMap();
+   var md2=document.body.dataset.mode;
+   var staticMode=(md2==="elite"||md2==="europe");
+   /* render() rebuilds the ranked lists and remounts the choropleth
+      (a multi-second main-thread hit in Expert/Site modes). Static
+      modes (Expert/Europe data never changes) skip the re-render on
+      a plain return to the Map tab: layers stay mounted and
+      MapLibre resizes itself off the resize event above. Personal/
+      Site modes keep the redraw (internally signature-guarded, and
+      their data can change while away). */
+   if(!staticMode||window.__wfLastMapMode!==md2){window.__wfLastMapMode=md2;if(window.__redrawMap)window.__redrawMap();}
   });});}
  }
  Object.keys(views).forEach(function(v){var b=document.getElementById(views[v]);if(b)b.addEventListener("click",function(){setView(v);});});
@@ -1731,7 +1833,7 @@ function row(d,i,max){
   var meta=(mode==="europe")?((votes(d)===0?"rankings only":Math.round(d.fav)+" fav · "+Math.round(d.least)+" least")+" · "+Math.round(d.nlists)+(Math.round(d.nlists)===1?" list":" lists")):
     (votes(d)===0?"rankings only · "+Math.round(d.nlists)+(Math.round(d.nlists)===1?" list":" lists"):Math.round(d.fav)+" fav · "+Math.round(d.least)+" least"+(d.nlists?" · "+Math.round(d.nlists)+(Math.round(d.nlists)===1?" list":" lists"):""));
   var sc=(a>0?"+":"")+a.toFixed(2);
-  return "<li"+(low?" class='low'":"")+"><span class='rk'>"+i+"</span><span class='nm'><span>"+d.name+(low?" †":"")+"</span>"+
+  return "<li data-iso3='"+d.iso+"'"+(low?" class='low'":"")+"><span class='rk'>"+i+"</span><span class='nm'><span>"+d.name+(low?" †":"")+"</span>"+
     "<span class='votes'>"+meta+"</span></span>"+
     "<span class='bar"+(a<0?" neg":"")+"' style='width:"+w+"px'></span>"+
     "<span class='sc'>"+sc+"</span></li>";
@@ -2017,6 +2119,8 @@ function render(){
   }catch(e){mapEl.hidden=true;document.getElementById("fallback").hidden=false;document.getElementById("legend").hidden=true;}
   });
 }
+var ISO3TO2M={};Object.keys(ISO2TO3).forEach(function(k){ISO3TO2M[ISO2TO3[k]]=k;});
+["top","middle","bottom"].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener("click",function(e){var li=e.target.closest("li[data-iso3]");if(!li)return;var c=ISO3TO2M[li.dataset.iso3];if(c&&window.openCountrySheet)window.openCountrySheet(c);});});
 ["yours","leaderboard","elite"].forEach(function(m){
   var b=document.getElementById("btn-"+m);if(b)b.addEventListener("click",function(){if(mode!==m){mode=m;render();}});
 });
@@ -2107,7 +2211,16 @@ window.addEventListener("orientationchange",function(){setTimeout(function(){__m
  var SENTIMENTS=["amazing","good","meh","na"];
  function sentLabel(v){return v==="na"?"N/A":v;}
  function rankedOnly(list){return list.filter(function(e){return e.sentiment!=="na";});}var LEGACY_SENT={loved:"amazing",liked:"good",disliked:"meh"};
- var selected=[],user=null,client=null,pending=null,loadedFor=null,friends=[],friendData={},followerCount=0,customAvatar=null,savedAvatarUrl=null,avatarPreset=null,friendError=false,mostRows=[],lastFriendResults=[],friendSearchTimer=null,myUsername=null,personProfile=null;
+ var selected=[],user=null,client=null,pending=null,loadedFor=null,mineRetriedFor=null,friends=[],friendData={},followerCount=0,customAvatar=null,savedAvatarUrl=null,avatarPreset=null,friendError=false,mostRows=[],lastFriendResults=[],friendSearchTimer=null,myUsername=null,personProfile=null;
+ /* Demo-only static account snapshot: Zach's real live profile data pulled
+    2026-12-28 via the public RPCs (search_people / get_public_ranking /
+    get_follow_counts / get_following). Active ONLY with ?demo-account=1.
+    It renders the Profile from this frozen snapshot with no session and no
+    client, and every backend write is blocked while it is active (see the
+    rpcRows, follow, username and sign-out guards). Without the query param
+    this object stays null and the page behaves exactly as before. */
+ var WF_DEMO_SEED=null;
+ try{if(new URLSearchParams(location.search).get("demo-account")==="1")WF_DEMO_SEED={"id":"211420eb-4eed-470a-8fff-929f81033575","name":"Zach Karol","avatar_url":"https://lh3.googleusercontent.com/a/ACg8ocJKlyMZBp5gXbdKtLvETQmCxZDQJJ6LeXJXQE-4pfhS6IeZwA=s96-c","followers":1,"ranking":[{"code":"US","sentiment":"amazing"},{"code":"AL","sentiment":"amazing"},{"code":"PE","sentiment":"amazing"},{"code":"IS","sentiment":"amazing"},{"code":"ES","sentiment":"amazing"},{"code":"IT","sentiment":"amazing"},{"code":"IL","sentiment":"amazing"},{"code":"IN","sentiment":"good"},{"code":"FR","sentiment":"good"},{"code":"GR","sentiment":"good"},{"code":"GB","sentiment":"good"},{"code":"MX","sentiment":"good"},{"code":"AT","sentiment":"good"},{"code":"HU","sentiment":"meh"},{"code":"PL","sentiment":"meh"},{"code":"MT","sentiment":"meh"},{"code":"VA","sentiment":"meh"}],"following":[{"id":"bf0fd8c0-d83b-4037-ad68-c431c3b7001c","display_name":"Caileigh S.","username":null,"avatar_url":"https://lh3.googleusercontent.com/a/ACg8ocKLARGSP-KrCApYehSnkzdjA5bD9DDvxSYDhn3cTsgvKVRBSX9e=s96-c","ranking":[{"code":"HR","sentiment":"amazing"},{"code":"IT","sentiment":"amazing"},{"code":"PE","sentiment":"amazing"},{"code":"AT","sentiment":"amazing"},{"code":"IE","sentiment":"amazing"},{"code":"AL","sentiment":"amazing"},{"code":"CH","sentiment":"amazing"},{"code":"DE","sentiment":"amazing"},{"code":"IS","sentiment":"amazing"},{"code":"SI","sentiment":"amazing"},{"code":"FR","sentiment":"amazing"},{"code":"GR","sentiment":"amazing"},{"code":"US","sentiment":"amazing"},{"code":"BZ","sentiment":"amazing"},{"code":"ME","sentiment":"good"},{"code":"CO","sentiment":"good"},{"code":"GT","sentiment":"good"},{"code":"ES","sentiment":"good"},{"code":"BA","sentiment":"good"},{"code":"JM","sentiment":"good"},{"code":"CZ","sentiment":"good"},{"code":"CA","sentiment":"good"},{"code":"DK","sentiment":"good"},{"code":"MX","sentiment":"good"},{"code":"GB","sentiment":"good"},{"code":"PT","sentiment":"good"},{"code":"NL","sentiment":"good"},{"code":"SE","sentiment":"good"},{"code":"BE","sentiment":"meh"},{"code":"HU","sentiment":"meh"},{"code":"PL","sentiment":"meh"},{"code":"MA","sentiment":"meh"},{"code":"SK","sentiment":"meh"},{"code":"VA","sentiment":"meh"}]}]};}catch(e){}
  function selIndex(code){for(var i=0;i<selected.length;i++)if(selected[i].code===code)return i;return -1;}
  function normEntry(e){var code=typeof e==="string"?e:(e&&e.code);if(!code||!byCode[code])return null;
   var raw=e&&e.sentiment;var sent=SENTIMENTS.indexOf(raw)>-1?raw:(LEGACY_SENT[raw]||"good");return{code:code,sentiment:sent};}
@@ -2379,6 +2492,7 @@ window.addEventListener("orientationchange",function(){setTimeout(function(){__m
  }
  function normRanking(arr){var seen={};return (Array.isArray(arr)?arr:[]).map(normEntry).filter(function(e){if(!e||seen[e.code])return false;seen[e.code]=1;return true;});}
  async function rpcRows(name,args){
+  if(WF_DEMO_SEED&&(name==="follow_user"||name==="unfollow_user"||name==="submit_daily_score"))throw new Error("demo-account seed: writes disabled");
   if(client){var r=await client.rpc(name,args||{});if(r.error)throw r.error;return r.data||[];}
   var rr=await fetch("https://zookfvdnyenwiktihqym.supabase.co/rest/v1/rpc/"+name,{method:"POST",
    headers:{"apikey":"sb_publishable_8uHduhwbIRQWgBqExdZjGQ__TCkj099","Authorization":"Bearer sb_publishable_8uHduhwbIRQWgBqExdZjGQ__TCkj099","Content-Type":"application/json"},
@@ -2430,10 +2544,345 @@ window.addEventListener("orientationchange",function(){setTimeout(function(){__m
    '<div><b>'+(ranking?ranking.length:(d.count==null?"—":d.count))+'</b><span>countries</span></div></div>'+
    (top5.length?'<div class="lb-person-top5" aria-label="Top 5 countries">'+top5.map(function(e,i){return '<span>'+(i+1)+'. '+flagEmoji(e.code)+' '+esc(byCode[e.code]||e.code)+'</span>';}).join("")+'</div>':'')+
    (ranking==null?'<p class="votes" style="text-align:center">Loading ranking…</p>':
-    ranking.length?'<ol class="lb-person-rank">'+ranking.map(function(e){return '<li><span class="rk">'+(e.sentiment==="na"?"–":++personRankN)+'</span><span>'+flagEmoji(e.code)+' '+esc(byCode[e.code]||e.code)+'</span><span class="sent">'+esc(sentLabel(e.sentiment))+'</span></li>';}).join("")+'</ol>'
+    ranking.length?'<details class="lb-person-full"><summary>See full profile</summary><ol class="lb-person-rank">'+ranking.map(function(e){return '<li data-ccode="'+e.code+'"><span class="rk">'+(e.sentiment==="na"?"–":++personRankN)+'</span><span>'+flagEmoji(e.code)+' '+esc(byCode[e.code]||e.code)+'</span><span class="sent">'+esc(sentLabel(e.sentiment))+'</span></li>';}).join("")+'</ol></details>'
     :'<p class="votes" style="text-align:center">No saved ranking yet.</p>')+
    cmpHtml+'<div class="lb-person-actions">'+addFriendBtn({id:d.id,name:d.name})+'</div>';
  }
+
+ /* Country sheet: Beli-style scores (You / Friends / Everyone / Experts) + basic facts.
+    Per-entry raw score matches the site leaderboard: sentiment anchor
+    (amazing .75 / good .35 / meh -.15) + 0.25 x whole-list position
+    percentile; rawTo10 maps an average raw score through the share-card
+    bands (midpoints: meh 3.2, good 6.7, amazing 9.0). */
+ var COUNTRY_FACTS={
+AD:["Andorra la Vella","Europe","80K","Catalan","Euro (€)"],
+AE:["Abu Dhabi","Asia","9.5M","Arabic","UAE dirham (AED)"],
+AF:["Kabul","Asia","41M","Pashto, Dari","Afghan afghani (AFN)"],
+AG:["Saint John's","North America","100K","English","East Caribbean dollar (EC$)"],
+AL:["Tirana","Europe","2.8M","Albanian","Albanian lek (ALL)"],
+AM:["Yerevan","Asia","2.8M","Armenian","Armenian dram (AMD)"],
+AO:["Luanda","Africa","36M","Portuguese","Angolan kwanza (AOA)"],
+AR:["Buenos Aires","South America","46M","Spanish","Argentine peso (ARS)"],
+AT:["Vienna","Europe","9.1M","German","Euro (€)"],
+AU:["Canberra","Oceania","26M","English","Australian dollar (A$)"],
+AZ:["Baku","Asia","10.4M","Azerbaijani","Azerbaijani manat (AZN)"],
+BA:["Sarajevo","Europe","3.2M","Bosnian, Croatian, Serbian","Convertible mark (BAM)"],
+BB:["Bridgetown","North America","280K","English","Barbadian dollar (BBD)"],
+BD:["Dhaka","Asia","171M","Bengali","Bangladeshi taka (BDT)"],
+BE:["Brussels","Europe","11.6M","Dutch, French, German","Euro (€)"],
+BF:["Ouagadougou","Africa","23M","French","West African CFA franc (XOF)"],
+BG:["Sofia","Europe","6.4M","Bulgarian","Bulgarian lev (BGN)"],
+BH:["Manama","Asia","1.5M","Arabic","Bahraini dinar (BHD)"],
+BI:["Gitega","Africa","13M","Kirundi, French, English","Burundian franc (BIF)"],
+BJ:["Porto-Novo","Africa","13.7M","French","West African CFA franc (XOF)"],
+BN:["Bandar Seri Begawan","Asia","450K","Malay","Brunei dollar (BND)"],
+BO:["Sucre","South America","12.4M","Spanish, Quechua, Aymara","Bolivian boliviano (BOB)"],
+BR:["Brasília","South America","216M","Portuguese","Brazilian real (R$)"],
+BS:["Nassau","North America","410K","English","Bahamian dollar (BSD)"],
+BT:["Thimphu","Asia","790K","Dzongkha","Bhutanese ngultrum (BTN)"],
+BW:["Gaborone","Africa","2.7M","English, Tswana","Botswana pula (BWP)"],
+BY:["Minsk","Europe","9.2M","Belarusian, Russian","Belarusian ruble (BYN)"],
+BZ:["Belmopan","North America","410K","English","Belize dollar (BZD)"],
+CA:["Ottawa","North America","40M","English, French","Canadian dollar (C$)"],
+CD:["Kinshasa","Africa","102M","French","Congolese franc (CDF)"],
+CF:["Bangui","Africa","5.7M","French, Sango","Central African CFA franc (XAF)"],
+CG:["Brazzaville","Africa","6.1M","French","Central African CFA franc (XAF)"],
+CH:["Bern","Europe","8.9M","German, French, Italian, Romansh","Swiss franc (CHF)"],
+CI:["Yamoussoukro","Africa","28.9M","French","West African CFA franc (XOF)"],
+CK:["Avarua","Oceania","17K","English, Cook Islands Māori","New Zealand dollar (NZ$)"],
+CL:["Santiago","South America","19.6M","Spanish","Chilean peso (CLP)"],
+CM:["Yaoundé","Africa","28.6M","English, French","Central African CFA franc (XAF)"],
+CN:["Beijing","Asia","1.41B","Mandarin","Chinese yuan (¥)"],
+CO:["Bogotá","South America","52M","Spanish","Colombian peso (COP)"],
+CR:["San José","North America","5.2M","Spanish","Costa Rican colón (₡)"],
+CU:["Havana","North America","11.2M","Spanish","Cuban peso (CUP)"],
+CV:["Praia","Africa","560K","Portuguese","Cape Verdean escudo (CVE)"],
+CY:["Nicosia","Europe","1.3M","Greek, Turkish","Euro (€)"],
+CZ:["Prague","Europe","10.9M","Czech","Czech koruna (CZK)"],
+DE:["Berlin","Europe","84.7M","German","Euro (€)"],
+DJ:["Djibouti City","Africa","1.1M","French, Arabic","Djiboutian franc (DJF)"],
+DK:["Copenhagen","Europe","5.9M","Danish","Danish krone (DKK)"],
+DM:["Roseau","North America","73K","English","East Caribbean dollar (EC$)"],
+DO:["Santo Domingo","North America","11.3M","Spanish","Dominican peso (DOP)"],
+DZ:["Algiers","Africa","45.6M","Arabic, Tamazight","Algerian dinar (DZD)"],
+EC:["Quito","South America","18.2M","Spanish","US dollar ($)"],
+EE:["Tallinn","Europe","1.4M","Estonian","Euro (€)"],
+EG:["Cairo","Africa","112M","Arabic","Egyptian pound (EGP)"],
+ER:["Asmara","Africa","3.7M","Tigrinya, Arabic, English","Eritrean nakfa (ERN)"],
+ES:["Madrid","Europe","48.3M","Spanish","Euro (€)"],
+ET:["Addis Ababa","Africa","127M","Amharic, Oromo, Tigrinya","Ethiopian birr (ETB)"],
+FI:["Helsinki","Europe","5.6M","Finnish, Swedish","Euro (€)"],
+FJ:["Suva","Oceania","940K","English, Fijian, Fiji Hindi","Fijian dollar (FJD)"],
+FM:["Palikir","Oceania","115K","English","US dollar ($)"],
+FR:["Paris","Europe","68.2M","French","Euro (€)"],
+GA:["Libreville","Africa","2.4M","French","Central African CFA franc (XAF)"],
+GB:["London","Europe","68.3M","English","Pound sterling (£)"],
+GD:["St. George's","North America","117K","English","East Caribbean dollar (EC$)"],
+GE:["Tbilisi","Asia","3.7M","Georgian","Georgian lari (GEL)"],
+GH:["Accra","Africa","34.1M","English","Ghanaian cedi (GHS)"],
+GL:["Nuuk","North America","56K","Greenlandic, Danish","Danish krone (DKK)"],
+GM:["Banjul","Africa","2.7M","English","Gambian dalasi (GMD)"],
+GN:["Conakry","Africa","14.2M","French","Guinean franc (GNF)"],
+GQ:["Malabo","Africa","1.7M","Spanish, French, Portuguese","Central African CFA franc (XAF)"],
+GR:["Athens","Europe","10.3M","Greek","Euro (€)"],
+GT:["Guatemala City","North America","18.1M","Spanish","Guatemalan quetzal (GTQ)"],
+GW:["Bissau","Africa","2.2M","Portuguese","West African CFA franc (XOF)"],
+GY:["Georgetown","South America","820K","English","Guyanese dollar (GYD)"],
+HN:["Tegucigalpa","North America","10.6M","Spanish","Honduran lempira (HNL)"],
+HR:["Zagreb","Europe","3.9M","Croatian","Euro (€)"],
+HT:["Port-au-Prince","North America","11.8M","Haitian Creole, French","Haitian gourde (HTG)"],
+HU:["Budapest","Europe","9.6M","Hungarian","Hungarian forint (HUF)"],
+ID:["Jakarta","Asia","277M","Indonesian","Indonesian rupiah (IDR)"],
+IE:["Dublin","Europe","5.3M","Irish, English","Euro (€)"],
+IL:["Jerusalem","Asia","9.8M","Hebrew","Israeli shekel (₪)"],
+IN:["New Delhi","Asia","1.43B","Hindi, English","Indian rupee (₹)"],
+IQ:["Baghdad","Asia","45.5M","Arabic, Kurdish","Iraqi dinar (IQD)"],
+IR:["Tehran","Asia","89.2M","Persian","Iranian rial (IRR)"],
+IS:["Reykjavík","Europe","390K","Icelandic","Icelandic króna (ISK)"],
+IT:["Rome","Europe","58.8M","Italian","Euro (€)"],
+JM:["Kingston","North America","2.8M","English","Jamaican dollar (JMD)"],
+JO:["Amman","Asia","11.3M","Arabic","Jordanian dinar (JOD)"],
+JP:["Tokyo","Asia","123M","Japanese","Japanese yen (¥)"],
+KE:["Nairobi","Africa","55.1M","English, Swahili","Kenyan shilling (KES)"],
+KG:["Bishkek","Asia","7.0M","Kyrgyz, Russian","Kyrgyzstani som (KGS)"],
+KH:["Phnom Penh","Asia","17.0M","Khmer","Cambodian riel (KHR)"],
+KI:["South Tarawa","Oceania","133K","English, Gilbertese","Australian dollar (A$)"],
+KM:["Moroni","Africa","850K","Comorian, French, Arabic","Comorian franc (KMF)"],
+KN:["Basseterre","North America","48K","English","East Caribbean dollar (EC$)"],
+KP:["Pyongyang","Asia","26.2M","Korean","North Korean won (KPW)"],
+KR:["Seoul","Asia","51.7M","Korean","South Korean won (₩)"],
+KW:["Kuwait City","Asia","4.3M","Arabic","Kuwaiti dinar (KWD)"],
+KZ:["Astana","Asia","19.9M","Kazakh, Russian","Kazakhstani tenge (KZT)"],
+LA:["Vientiane","Asia","7.6M","Lao","Lao kip (LAK)"],
+LB:["Beirut","Asia","5.4M","Arabic","Lebanese pound (LBP)"],
+LC:["Castries","North America","180K","English","East Caribbean dollar (EC$)"],
+LI:["Vaduz","Europe","39K","German","Swiss franc (CHF)"],
+LK:["Sri Jayawardenepura Kotte","Asia","21.9M","Sinhala, Tamil","Sri Lankan rupee (LKR)"],
+LR:["Monrovia","Africa","5.4M","English","Liberian dollar (LRD)"],
+LS:["Maseru","Africa","2.3M","Sesotho, English","Lesotho loti (LSL)"],
+LT:["Vilnius","Europe","2.9M","Lithuanian","Euro (€)"],
+LU:["Luxembourg City","Europe","660K","Luxembourgish, French, German","Euro (€)"],
+LV:["Riga","Europe","1.9M","Latvian","Euro (€)"],
+LY:["Tripoli","Africa","6.9M","Arabic","Libyan dinar (LYD)"],
+MA:["Rabat","Africa","37.8M","Arabic, Tamazight","Moroccan dirham (MAD)"],
+MC:["Monaco","Europe","36K","French","Euro (€)"],
+MD:["Chișinău","Europe","2.5M","Romanian","Moldovan leu (MDL)"],
+ME:["Podgorica","Europe","620K","Montenegrin","Euro (€)"],
+MG:["Antananarivo","Africa","30.3M","Malagasy, French","Malagasy ariary (MGA)"],
+MH:["Majuro","Oceania","42K","Marshallese, English","US dollar ($)"],
+MK:["Skopje","Europe","1.8M","Macedonian, Albanian","Macedonian denar (MKD)"],
+ML:["Bamako","Africa","23.3M","French","West African CFA franc (XOF)"],
+MM:["Naypyidaw","Asia","54.6M","Burmese","Myanmar kyat (MMK)"],
+MN:["Ulaanbaatar","Asia","3.4M","Mongolian","Mongolian tögrög (MNT)"],
+MR:["Nouakchott","Africa","4.9M","Arabic","Mauritanian ouguiya (MRU)"],
+MT:["Valletta","Europe","540K","Maltese, English","Euro (€)"],
+MU:["Port Louis","Africa","1.3M","English, French","Mauritian rupee (MUR)"],
+MV:["Malé","Asia","520K","Dhivehi","Maldivian rufiyaa (MVR)"],
+MW:["Lilongwe","Africa","20.9M","English, Chewa","Malawian kwacha (MWK)"],
+MX:["Mexico City","North America","129M","Spanish","Mexican peso (MXN)"],
+MY:["Kuala Lumpur","Asia","34.3M","Malay","Malaysian ringgit (MYR)"],
+MZ:["Maputo","Africa","33.9M","Portuguese","Mozambican metical (MZN)"],
+NA:["Windhoek","Africa","3.0M","English","Namibian dollar (NAD)"],
+NE:["Niamey","Africa","27.2M","French","West African CFA franc (XOF)"],
+NG:["Abuja","Africa","223M","English","Nigerian naira (NGN)"],
+NI:["Managua","North America","7.0M","Spanish","Nicaraguan córdoba (NIO)"],
+NL:["Amsterdam","Europe","17.8M","Dutch","Euro (€)"],
+NO:["Oslo","Europe","5.5M","Norwegian","Norwegian krone (NOK)"],
+NP:["Kathmandu","Asia","30.9M","Nepali","Nepalese rupee (NPR)"],
+NR:["Yaren","Oceania","12.5K","Nauruan, English","Australian dollar (A$)"],
+NZ:["Wellington","Oceania","5.2M","English, Māori","New Zealand dollar (NZ$)"],
+OM:["Muscat","Asia","4.6M","Arabic","Omani rial (OMR)"],
+PA:["Panama City","North America","4.5M","Spanish","US dollar ($)"],
+PE:["Lima","South America","34.0M","Spanish, Quechua","Peruvian sol (PEN)"],
+PG:["Port Moresby","Oceania","10.3M","English, Tok Pisin, Hiri Motu","Papua New Guinean kina (PGK)"],
+PH:["Manila","Asia","117M","Filipino, English","Philippine peso (₱)"],
+PK:["Islamabad","Asia","240M","Urdu, English","Pakistani rupee (PKR)"],
+PL:["Warsaw","Europe","38.0M","Polish","Polish złoty (PLN)"],
+PS:["Ramallah","Asia","5.4M","Arabic","Israeli shekel (₪)"],
+PT:["Lisbon","Europe","10.5M","Portuguese","Euro (€)"],
+PW:["Ngerulmud","Oceania","18K","Palauan, English","US dollar ($)"],
+PY:["Asunción","South America","6.9M","Spanish, Guaraní","Paraguayan guaraní (PYG)"],
+QA:["Doha","Asia","2.7M","Arabic","Qatari riyal (QAR)"],
+RO:["Bucharest","Europe","19.1M","Romanian","Romanian leu (RON)"],
+RS:["Belgrade","Europe","6.6M","Serbian","Serbian dinar (RSD)"],
+RU:["Moscow","Europe","146M","Russian","Russian ruble (RUB)"],
+RW:["Kigali","Africa","14.1M","Kinyarwanda, English, French","Rwandan franc (RWF)"],
+SA:["Riyadh","Asia","36.9M","Arabic","Saudi riyal (SAR)"],
+SB:["Honiara","Oceania","820K","English","Solomon Islands dollar (SBD)"],
+SC:["Victoria","Africa","120K","Seselwa Creole, French, English","Seychellois rupee (SCR)"],
+SE:["Stockholm","Europe","10.5M","Swedish","Swedish krona (SEK)"],
+SG:["Singapore","Asia","6.0M","English, Malay, Mandarin, Tamil","Singapore dollar (SGD)"],
+SI:["Ljubljana","Europe","2.1M","Slovene","Euro (€)"],
+SK:["Bratislava","Europe","5.4M","Slovak","Euro (€)"],
+SL:["Freetown","Africa","8.8M","English","Sierra Leonean leone (SLE)"],
+SM:["San Marino","Europe","33.6K","Italian","Euro (€)"],
+SN:["Dakar","Africa","17.8M","French","West African CFA franc (XOF)"],
+SO:["Mogadishu","Africa","18.1M","Somali, Arabic","Somali shilling (SOS)"],
+SR:["Paramaribo","South America","620K","Dutch","Surinamese dollar (SRD)"],
+SS:["Juba","Africa","11.1M","English","South Sudanese pound (SSP)"],
+ST:["São Tomé","Africa","230K","Portuguese","São Tomé and Príncipe dobra (STN)"],
+SV:["San Salvador","North America","6.3M","Spanish","US dollar ($)"],
+SY:["Damascus","Asia","23.2M","Arabic","Syrian pound (SYP)"],
+SZ:["Mbabane","Africa","1.2M","Swazi, English","Swazi lilangeni (SZL)"],
+TD:["N'Djamena","Africa","18.3M","French, Arabic","Central African CFA franc (XAF)"],
+TG:["Lomé","Africa","9.1M","French","West African CFA franc (XOF)"],
+TH:["Bangkok","Asia","71.8M","Thai","Thai baht (THB)"],
+TJ:["Dushanbe","Asia","10.1M","Tajik","Tajikistani somoni (TJS)"],
+TL:["Dili","Asia","1.4M","Tetum, Portuguese","US dollar ($)"],
+TM:["Ashgabat","Asia","7.1M","Turkmen","Turkmenistani manat (TMT)"],
+TN:["Tunis","Africa","12.5M","Arabic","Tunisian dinar (TND)"],
+TO:["Nuku'alofa","Oceania","107K","Tongan, English","Tongan pa'anga (TOP)"],
+TR:["Ankara","Asia","85.8M","Turkish","Turkish lira (₺)"],
+TT:["Port of Spain","North America","1.5M","English","Trinidad and Tobago dollar (TTD)"],
+TV:["Funafuti","Oceania","11K","Tuvaluan, English","Australian dollar (A$)"],
+TW:["Taipei","Asia","23.9M","Mandarin","New Taiwan dollar (NT$)"],
+TZ:["Dodoma","Africa","67.4M","Swahili, English","Tanzanian shilling (TZS)"],
+UA:["Kyiv","Europe","38.0M","Ukrainian","Ukrainian hryvnia (UAH)"],
+UG:["Kampala","Africa","48.6M","English, Swahili","Ugandan shilling (UGX)"],
+US:["Washington, D.C.","North America","335M","English","US dollar ($)"],
+UY:["Montevideo","South America","3.4M","Spanish","Uruguayan peso (UYU)"],
+UZ:["Tashkent","Asia","36.0M","Uzbek","Uzbekistani so'm (UZS)"],
+VA:["Vatican City","Europe","800","Italian, Latin","Euro (€)"],
+VC:["Kingstown","North America","103K","English","East Caribbean dollar (EC$)"],
+VE:["Caracas","South America","28.4M","Spanish","Venezuelan bolívar (VES)"],
+VN:["Hanoi","Asia","98.9M","Vietnamese","Vietnamese đồng (VND)"],
+VU:["Port Vila","Oceania","330K","Bislama, English, French","Vanuatu vatu (VUV)"],
+WS:["Apia","Oceania","225K","Samoan, English","Samoan tālā (WST)"],
+XK:["Pristina","Europe","1.7M","Albanian, Serbian","Euro (€)"],
+YE:["Sanaa","Asia","34.4M","Arabic","Yemeni rial (YER)"],
+ZA:["Pretoria","Africa","60.4M","English, Zulu, Xhosa + 8 more","South African rand (ZAR)"],
+ZM:["Lusaka","Africa","20.6M","English","Zambian kwacha (ZMW)"],
+ZW:["Harare","Africa","16.3M","English, Shona, Ndebele","Zimbabwe dollar (ZiG)"]};
+ var ISO2TO3C={};Object.keys(ISO3TO2).forEach(function(k){ISO2TO3C[ISO3TO2[k]]=k;});
+ var siteAvg={},countrySheetCode=null,countrySheetName={};
+ function rawTo10(x){
+  var pts=[[-0.4,1],[-0.15,3.2],[0.35,6.7],[0.75,9],[1,10]];
+  if(x<=pts[0][0])return "1.0";
+  for(var i=1;i<pts.length;i++){
+   if(x<=pts[i][0]){var a=pts[i-1],b=pts[i];return (a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])).toFixed(1);}
+  }
+  return "10.0";
+ }
+ function rawEntryScore(list,code){
+  var ranked=rankedOnly(list);
+  for(var i=0;i<ranked.length;i++){
+   if(ranked[i].code!==code)continue;
+   var s=ranked[i].sentiment;
+   var anchor=s==="amazing"?0.75:s==="good"?0.35:s==="meh"?-0.15:null;
+   if(anchor===null)return null;
+   var pct=ranked.length<=1?0:1-2*i/(ranked.length-1);
+   return anchor+0.25*pct;
+  }
+  return null;
+ }
+ function expertScoreFor(code){
+  var iso=ISO2TO3C[code];
+  if(!iso||typeof ELITE==="undefined"||typeof adj!=="function")return null;
+  var d=null;
+  for(var i=0;i<ELITE.length;i++){if(ELITE[i].iso===iso){d=ELITE[i];break;}}
+  if(!d)return null;
+  var votes=(d.fav||0)+(d.least||0);
+  if(!(votes>0||(d.nlists||0)>0))return null;
+  var a;try{a=adj(d);}catch(e){return null;}
+  var s=1+9*(a+3.8)/13;s=Math.max(1,Math.min(10,s));
+  return {score:s.toFixed(1),count:Math.round(d.nlists||votes),lists:!!d.nlists};
+ }
+ function friendsScoreFor(code){
+  var vals=[];
+  friends.forEach(function(id){
+   var d=friendData[id];if(!d||!d.ranking)return;
+   var v=rawEntryScore(d.ranking,code);
+   if(v!==null)vals.push(v);
+  });
+  if(vals.length<2)return {score:null,count:vals.length};
+  var sum=0;vals.forEach(function(v){sum+=v;});
+  return {score:rawTo10(sum/vals.length),count:vals.length};
+ }
+ function scoreCell(label,score,count,sub){
+  var empty=score===null||score===undefined;
+  return '<div class="lb-score-cell"><div class="lb-circle'+(empty?' empty':'')+'">'+(empty?'\u2013':score)+
+   '<span class="lb-badge">'+count+'</span></div><div class="lb-score-label">'+label+'</div>'+
+   '<div class="lb-score-sub">'+sub+'</div></div>';
+ }
+ function renderCountrySheet(){
+  var code=countrySheetCode;if(!code)return;
+  var card=$("lb-country-card");if(!card)return;
+  var name=byCode[code]||countrySheetName[code]||code,f=COUNTRY_FACTS[code]||null;
+  var idx=selIndex(code),mine=idx>-1?selected[idx]:null;
+  var youScore=null,youSub="not visited",status="You haven't been yet.";
+  if(mine&&mine.sentiment==="na"){youSub="visited, not ranked";status="You've been \u00b7 visited, not ranked.";}
+  else if(mine){
+   var ranked=rankedOnly(selected),pos=0;
+   ranked.forEach(function(e,i){if(e.code===code)pos=i+1;});
+   youScore=countryScore(mine);
+   youSub="your #"+pos+" of "+ranked.length;
+   status="You've been \u00b7 ranked #"+pos+" of "+ranked.length+".";
+  }
+  var fr=friendsScoreFor(code);
+  var ev=siteAvg[code]||null;
+  var ex=expertScoreFor(code);
+  var infoRow=function(k,v){return '<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>';};
+  card.innerHTML='<button type="button" class="lb-person-close" data-country-close aria-label="Close country details">\u00d7</button>'+
+   '<div class="lb-country-head"><div class="lb-country-flag" aria-hidden="true">'+flagEmoji(code)+'</div>'+
+   '<div><h2 id="lb-country-name">'+esc(name)+'</h2>'+
+   (f?'<p class="votes" style="margin:2px 0 0">'+esc(f[1])+' \u00b7 capital '+esc(f[0])+'</p>':'')+'</div></div>'+
+   '<p class="lb-country-status">'+esc(status)+'</p>'+
+   '<div class="lb-scores" role="group" aria-label="Scores out of 10">'+
+   scoreCell("You",youScore,youScore?1:0,youSub)+
+   scoreCell("Friends",fr.score,fr.count,fr.score?fr.count+(fr.count===1?" friend":" friends"):"Not enough yet")+
+   scoreCell("Everyone",ev?rawTo10(ev.avg):null,ev?ev.rankers:0,ev?ev.rankers+(ev.rankers===1?" ranker":" rankers"):"No rankings yet")+
+   scoreCell("Experts",ex?ex.score:null,ex?ex.count:0,ex?(ex.lists?"expert lists \u00b7 245 travelers":"expert votes \u00b7 245 travelers"):"No expert data")+
+   '</div>'+
+   (f?'<dl class="lb-info">'+infoRow("Capital",f[0])+infoRow("Region",f[1])+infoRow("Population",f[2])+infoRow("Language",f[3])+infoRow("Currency",f[4])+'</dl>':'')+
+   (!mine&&(byCode[code]||COUNTRY_FACTS[code])?'<button type="button" class="lb-country-add" data-country-add="'+code+'">Add to my ranking</button>':'');
+ }
+ function startAdd(code){
+  if(pending)return;
+  pending={code:code,sentiment:null,group:[],lo:0,hi:0};
+  renderRank();
+  var f=$("lb-flow").querySelector("button");if(f)f.focus();
+ }
+ function openCountrySheet(code){
+  if(!code||(!byCode[code]&&!COUNTRY_FACTS[code]&&!countrySheetName[code]))return;
+  countrySheetCode=code;
+  renderCountrySheet();
+  var dlg=$("lb-country-dialog");
+  if(dlg&&!dlg.open){try{dlg.showModal();}catch(e){dlg.setAttribute("open","");}}
+  if(friends.length&&friends.some(function(id){return !friendData[id];})){
+   loadFriends().then(function(){renderCountrySheet();});
+  }
+  if(!Object.keys(siteAvg).length)loadBoard();
+ }
+ window.openCountrySheet=openCountrySheet;
+ /* Fallback opener for map taps on countries outside the picker/facts
+    (territories, Kosovo…): register the display name so the sheet
+    still opens with the name and whatever scores/facts are known,
+    instead of silently doing nothing. */
+ window.openCountrySheetAny=function(code,name){
+  if(!code)return;
+  if(name&&!byCode[code]&&!COUNTRY_FACTS[code])countrySheetName[code]=name;
+  openCountrySheet(code);
+ };
+ var countryDlgEl=$("lb-country-dialog");
+ if(countryDlgEl){
+  countryDlgEl.addEventListener("click",function(e){
+   if(e.target===countryDlgEl){countryDlgEl.close();return;}
+   if(e.target.closest("[data-country-close]")){countryDlgEl.close();return;}
+   var a=e.target.closest("[data-country-add]");
+   if(a){var code=a.dataset.countryAdd;countryDlgEl.close();
+    if(typeof setView==="function")setView("passport");
+    startAdd(code);}
+  });
+  countryDlgEl.addEventListener("close",function(){countrySheetCode=null;});
+ }
+ var boardEl=$("lb-board");
+ if(boardEl)boardEl.addEventListener("click",function(e){
+  var li=e.target.closest("li[data-code]");if(li)openCountrySheet(li.dataset.code);
+ });
+ document.addEventListener("click",function(e){
+  var c=e.target.closest("[data-ccode]");if(c)openCountrySheet(c.dataset.ccode);
+ });
+
  async function openPerson(id){
   if(!/^[0-9a-f-]{36}$/i.test(id||""))return;
   personProfile=seedPerson(id);
@@ -2548,6 +2997,7 @@ window.addEventListener("orientationchange",function(){setTimeout(function(){__m
   loadFollowCounts();
  }
  function unfollowPerson(id,name){
+   if(WF_DEMO_SEED)return;
   friends=friends.filter(function(x){return x!==id;});
   delete friendData[id];saveFriendsLocal();
   friendStatus("Unfollowed "+(name||"them")+".");
@@ -2557,6 +3007,7 @@ window.addEventListener("orientationchange",function(){setTimeout(function(){__m
   return '<span class="nm">'+esc(shortName(d.name))+(d.username?' <span class="votes">@'+esc(d.username)+'</span>':'')+'</span>';
  }
  function addFriend(id,name){
+   if(WF_DEMO_SEED)return;
   if(!/^[0-9a-f-]{36}$/i.test(id||""))return;
   if(user&&id===user.id){friendStatus("That's you.");return;}
   if(friends.indexOf(id)>-1){friendStatus("Already following "+(name||"them")+".");return;}
@@ -2605,6 +3056,7 @@ window.addEventListener("orientationchange",function(){setTimeout(function(){__m
   friendStatus(lastFriendResults.length?"":"No one found — they need a saved ranking first.");
  }
  async function saveUsername(){
+   if(WF_DEMO_SEED)return;
   var raw=($("lb-username").value||"").trim().toLowerCase().replace(/^@/,"");
   if(!/^[a-z0-9_]{3,20}$/.test(raw)){friendStatus("Username: 3–20 letters, numbers, or _.");return;}
   if(!client||!user){friendStatus("Sign in first, then set your username.");return;}
@@ -2690,7 +3142,7 @@ window.addEventListener("orientationchange",function(){setTimeout(function(){__m
  $("lb-search").addEventListener("input",renderResults);
  $("lb-results").addEventListener("click",function(e){
   var b=e.target.closest("[data-add]");if(!b||pending)return;
-  pending={code:b.dataset.add,sentiment:null,group:[],lo:0,hi:0};renderRank();var f=$("lb-flow").querySelector("button");if(f)f.focus();});
+  openCountrySheet(b.dataset.add);});
  $("lb-flow").addEventListener("click",function(e){
   if(!pending)return;
   if(e.target.closest("[data-cancel]")){pending=null;renderRank();$("lb-search").focus();return;}
@@ -2714,7 +3166,7 @@ window.addEventListener("orientationchange",function(){setTimeout(function(){__m
  $("lb-rank").addEventListener("click",function(e){
   if(pending)return;
   var li=e.target.closest("li[data-code]");if(!li)return;
-  if(!e.target.closest("[data-remove]"))return;
+  if(!e.target.closest("[data-remove]")){openCountrySheet(li.dataset.code);return;}
   var i=selIndex(li.dataset.code);if(i<0)return;
   selected.splice(i,1);renderRank();
  });
@@ -2723,8 +3175,9 @@ window.addEventListener("orientationchange",function(){setTimeout(function(){__m
   var norm=rows.map(function(d){var has=d.score!==undefined&&d.score!==null,v=Number(d.votes||0);
     return{code:d.country_code,score:has?Number(d.score):v/(v+3),rankers:has?Number(d.rankers||0):v,avg:has?Number(d.avg_score||0):(v?1:0)};})
     .sort(function(a,b){return b.score-a.score||b.rankers-a.rankers;});
+  norm.forEach(function(d){siteAvg[d.code]={avg:d.avg,rankers:d.rankers};});if(countrySheetCode)renderCountrySheet();
   var fmt=function(x){return (x>0?'+':'')+x.toFixed(2);};
-  $("lb-board").innerHTML=norm.length?norm.map(function(d,i){return '<li><span class="rk">'+(i+1)+'</span><span class="nm">'+esc(byCode[d.code]||d.code)+'</span><span class="votes">'+fmt(d.score)+' · avg '+fmt(d.avg)+' · '+d.rankers+(d.rankers===1?' ranker':' rankers')+'</span></li>';}).join(""):"<li>No rankings yet — be first.</li>";
+  $("lb-board").innerHTML=norm.length?norm.map(function(d,i){return '<li data-code="'+d.code+'"><span class="rk">'+(i+1)+'</span><span class="nm">'+esc(byCode[d.code]||d.code)+'</span><span class="votes">'+fmt(d.score)+' · avg '+fmt(d.avg)+' · '+d.rankers+(d.rankers===1?' ranker':' rankers')+'</span></li>';}).join(""):"<li>No rankings yet — be first.</li>";
  }
  async function loadBoard(){
   if(!client){
@@ -2740,7 +3193,10 @@ window.addEventListener("orientationchange",function(){setTimeout(function(){__m
   var uid=user.id;
   var r=await client.from("rankings").select("ranking").eq("user_id",uid).maybeSingle();
   if(!user||user.id!==uid)return; /* account switched mid-load: drop stale result */
-  if(r.error){loadedFor=null;status("Could not load your ranking — tap Profile to retry.");var pas2=$("passport-auth-status");if(pas2)pas2.textContent="Could not load your ranking. Check connection and reopen Profile.";renderRank();return;}
+  if(r.error){
+   if(mineRetriedFor!==uid){mineRetriedFor=uid;setTimeout(function(){if(user&&user.id===uid&&loadedFor===uid)loadMine();},1800);return;} /* one silent retry before bothering the user */
+   loadedFor=null;status("Could not load your ranking — tap Profile to retry.");var pas2=$("passport-auth-status");if(pas2)pas2.textContent="Could not load your ranking. Check connection and reopen Profile.";renderRank();return;}
+  mineRetriedFor=null;
   if(r.data&&Array.isArray(r.data.ranking)&&r.data.ranking.length){
    var seen={};selected=r.data.ranking.map(normEntry).filter(function(e){if(!e||seen[e.code])return false;seen[e.code]=1;return true;});
   }else if(!selected.length){selected=loadDraft();}
@@ -2774,10 +3230,30 @@ window.addEventListener("orientationchange",function(){setTimeout(function(){__m
   if(prevId!==nextId&&!nextId){pending=null;loadedFor=null;selected=loadDraft();}
   renderRank();
  }
- if(window.supabase){
-  client=window.supabase.createClient("https://zookfvdnyenwiktihqym.supabase.co","sb_publishable_8uHduhwbIRQWgBqExdZjGQ__TCkj099");
+ if(window.supabase&&!WF_DEMO_SEED){
+  /* Auto sign-in: keep the Supabase session in localStorage under a stable
+     key so returning users stay signed in across visits/restarts. Migrate
+     any session stored under supabase-js's old default key first, so users
+     already signed in are not logged out by the key change. */
+  try{
+   var WF_AUTH_KEY="wf-auth",WF_OLD_KEY="sb-zookfvdnyenwiktihqym-auth-token";
+   if(!localStorage.getItem(WF_AUTH_KEY)&&localStorage.getItem(WF_OLD_KEY))localStorage.setItem(WF_AUTH_KEY,localStorage.getItem(WF_OLD_KEY));
+  }catch(e){}
+  client=window.supabase.createClient("https://zookfvdnyenwiktihqym.supabase.co","sb_publishable_8uHduhwbIRQWgBqExdZjGQ__TCkj099",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:"wf-auth"}});
+  /* Render the signed-in state straight from the cached session first
+     (getSession reads localStorage, no network), then let
+     onAuthStateChange reconcile any refresh/sign-out that follows. */
   client.auth.getSession().then(function(r){setUser(r.data&&r.data.session?r.data.session.user:null);}).catch(function(){setUser(null);});
   client.auth.onAuthStateChange(function(_e,session){setUser(session?session.user:null);});
+  /* autoRefreshToken pauses while the tab is hidden/asleep; on return,
+     silently refresh if the stored session is expired or near expiry. */
+  document.addEventListener("visibilitychange",function(){
+   if(document.visibilityState!=="visible"||!client)return;
+   client.auth.getSession().then(function(r){
+    var s=r.data&&r.data.session;
+    if(s&&(!s.expires_at||s.expires_at*1000<Date.now()+5*60*1000))client.auth.refreshSession().catch(function(){});
+   }).catch(function(){});
+  });
   loadBoard();
  }else{$("lb-user").textContent="Sign-in unavailable — check connection.";var aas2=$("app-auth-status");if(aas2){aas2.textContent="Sign-in unavailable — check connection.";aas2.hidden=false;}selected=loadDraft();renderRank();loadBoard();}
  function appAuthStatus(t){var el=$("app-auth-status");if(el){el.textContent=t||"";el.hidden=!t;}}
@@ -2790,7 +3266,8 @@ window.addEventListener("orientationchange",function(){setTimeout(function(){__m
   var r=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
   if(r.error){status(r.error.message);appAuthStatus(r.error.message);}
  });
- $("lb-signout").addEventListener("click",async function(){selected=[];pending=null;clearDraft();loadedFor=null;if(client)await client.auth.signOut();setUser(null);selected=[];clearDraft();renderRank();status("Signed out.");});
+ $("lb-signout").addEventListener("click",async function(){
+   if(WF_DEMO_SEED)return;selected=[];pending=null;clearDraft();loadedFor=null;if(client)await client.auth.signOut();setUser(null);selected=[];clearDraft();renderRank();status("Signed out.");});
  $("lb-save").addEventListener("click",async function(){
   if(!client||!user||!selected.length||pending)return;sortSelected();$("lb-save").disabled=true;status("Saving…");
   var meta=user.user_metadata||{};
@@ -3151,31 +3628,171 @@ window.addEventListener("orientationchange",function(){setTimeout(function(){__m
  var cameFromFriend=captureFriendParam();
  photos=loadPhotos();
  selected=loadDraft();renderRank();loadFriends();loadMost();
+ if(WF_DEMO_SEED){
+  setUser({id:WF_DEMO_SEED.id,email:"",user_metadata:{full_name:WF_DEMO_SEED.name,name:WF_DEMO_SEED.name,avatar_url:WF_DEMO_SEED.avatar_url,picture:WF_DEMO_SEED.avatar_url}});
+  selected=normRanking(WF_DEMO_SEED.ranking);
+  friends=WF_DEMO_SEED.following.map(function(f){return f.id;});
+  WF_DEMO_SEED.following.forEach(function(f){friendData[f.id]={display_name:f.display_name,username:f.username,avatar_url:f.avatar_url,ranking:normRanking(f.ranking)};});
+  followerCount=WF_DEMO_SEED.followers;
+  savedAvatarUrl=WF_DEMO_SEED.avatar_url;
+  renderAvatar();renderRank();renderFollowCounts();
+  var pasS=$("passport-auth-status");if(pasS)pasS.textContent="Signed in as "+shortName(WF_DEMO_SEED.name)+".";
+ }
  if(cameFromFriend){var lb=document.getElementById("btn-yours");if(lb)lb.click();}
 })();
 </script>
 <script>
+/* Map tooltip is gone (a tap opens the country sheet instead). MapHelpers
+   still writes the hovered/tapped country's label into its tooltip div;
+   tag that div wf-tooltip so the CSS keeps it permanently hidden and the
+   tap bridge below can read the country name from it. Nothing is shown.
+   Markers (the red visited dots) are never tagged.
+   PERF: MapLibre mutates styles all over the map subtree while panning,
+   so this observer used to run a full tag() pass on every mutation
+   batch. Now passes are coalesced to one per animation frame and
+   already-tagged divs are skipped; class writes don't retrigger the
+   observer (attributeFilter is style-only). */
 (function(){
  var map=document.getElementById("map");if(!map)return;
- function tips(){return map.querySelectorAll(".maplibregl-map>div");}
- function clamp(){
-  tips().forEach(function(el){
-   if(el.classList.contains("maplibregl-canvas-container")||el.classList.contains("maplibregl-control-container"))return;
+ var queued=false;
+ function tag(){
+  queued=false;
+  map.querySelectorAll(".maplibregl-map>div").forEach(function(el){
+   if(el.classList.contains("wf-tooltip"))return;
+   if(el.classList.contains("maplibregl-canvas-container")||el.classList.contains("maplibregl-control-container")||el.classList.contains("maplibregl-marker"))return;
    if(el.style.position!=="absolute"||el.style.pointerEvents!=="none")return;
    el.classList.add("wf-tooltip");
-   var mw=map.clientWidth,mh=map.clientHeight,w=el.offsetWidth,h=el.offsetHeight;
-   var x=parseFloat(el.style.left)||0,y=parseFloat(el.style.top)||0;
-   var nx=Math.max(8,Math.min(x,mw-w-8)),ny=Math.max(8,Math.min(y,mh-h-8));
-   if(Math.abs(nx-x)>0.5)el.style.left=nx+"px";
-   if(Math.abs(ny-y)>0.5)el.style.top=ny+"px";
   });
  }
- var clamping=false;
- function queue(){if(clamping)return;clamping=true;try{clamp();}finally{clamping=false;}}
- new MutationObserver(queue).observe(map,{childList:true,subtree:true,attributes:true,attributeFilter:["style"]});
- function show(){map.classList.remove("wf-tooltip-hidden");queue();}
- map.addEventListener("pointerdown",show);
- map.addEventListener("mousemove",show);
+ function schedule(){if(!queued){queued=true;requestAnimationFrame(tag);}}
+ new MutationObserver(schedule).observe(map,{childList:true,subtree:true,attributes:true,attributeFilter:["style"]});
+ tag();
+})();
+</script>
+<script>
+/* Country sheet from map taps: MapHelpers writes the tapped country into
+   its (now permanently hidden) tooltip div; read that name back, resolve
+   it and open the sheet — in EVERY map mode. Each mode formats the
+   tooltip differently:
+     Personal:     "#3 Japan · amazing" | "Japan · visited, not ranked"
+                   | "Japan: not added yet"
+     Site ranking: "#1 Japan  (score +1.23 · avg +0.98 · 5 rankers)"
+                   | "Japan: not ranked yet · you've been there"
+     Experts:      "#1 Japan  (245 fav, 3 least of 245, in 12 lists)"
+                   | "Japan: no votes · you've been there"
+   Ranked countries carry app names, but unranked ones fall back to the
+   boundary file's names (Natural-Earth style: "Dem. Rep. Congo",
+   "United States of America", "S. Sudan", "Bosnia and Herz."…), which
+   the old exact-match lookup silently failed on — most of the map in
+   Personal mode. Resolution now normalizes (case, diacritics,
+   punctuation) and runs through an alias table for those names. If a
+   code resolves but the country is outside the picker/facts (Kosovo,
+   territories…), the sheet still opens with the name and whatever is
+   known via openCountrySheetAny. Drags, pans, long-presses and
+   map-control taps never open it. */
+(function(){
+ var map=document.getElementById("map");if(!map)return;
+ function nrm(x){
+  return (x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+   .toLowerCase().replace(/&/g," and ")
+   .replace(/['\u2019\u2018\u02bc]/g,"")
+   .replace(/[^a-z0-9]+/g," ").replace(/\s+/g," ").trim()
+   .replace(/^the /,"");
+ }
+ /* Boundary / long-form names (normalized) -> ISO3. App names are
+    indexed from lbCountryNames/ELITE/EUROPE in buildIndex(); this
+    table only covers names those sources never produce. */
+ var ALIAS={
+  "united states of america":"USA","america":"USA",
+  "dem rep congo":"COD","democratic republic of the congo":"COD","congo dem rep":"COD","zaire":"COD",
+  "dominican rep":"DOM","central african rep":"CAF","s sudan":"SSD",
+  "bosnia and herz":"BIH","solomon is":"SLB","marshall is":"MHL",
+  "macedonia":"MKD","czech republic":"CZE","swaziland":"SWZ",
+  "east timor":"TLS","ivory coast":"CIV","cape verde":"CPV",
+  "viet nam":"VNM","lao pdr":"LAO","lao peoples democratic republic":"LAO",
+  "syrian arab republic":"SYR","islamic republic of iran":"IRN",
+  "republic of moldova":"MDA","bolivia plurinational state of":"BOL",
+  "venezuela bolivarian republic of":"VEN","brunei darussalam":"BRN",
+  "russian federation":"RUS","republic of korea":"KOR","korea republic of":"KOR",
+  "democratic peoples republic of korea":"PRK","korea democratic peoples republic of":"PRK",
+  "united republic of tanzania":"TZA","tanzania united republic of":"TZA",
+  "state of palestine":"PSE","federated states of micronesia":"FSM",
+  "micronesia federated states of":"FSM",
+  "united kingdom of great britain and northern ireland":"GBR","great britain":"GBR","britain":"GBR",
+  "turkiye":"TUR","vatican":"VAT","holy see":"VAT",
+  "falkland is":"FLK","falkland islands":"FLK","islas malvinas":"FLK",
+  "western sahara":"ESH","somaliland":"SOM","n cyprus":"CYP","northern cyprus":"CYP",
+  "antarctica":"ATA","fr s antarctic lands":"ATF","french southern and antarctic lands":"ATF",
+  "french guiana":"GUF","puerto rico":"PRI","new caledonia":"NCL",
+  "french polynesia":"PYF","guam":"GUM","hong kong":"HKG","macao":"MAC","macau":"MAC",
+  "kosovo":"XKX","republic of kosovo":"XKX","taiwan province of china":"TWN",
+  "faroe islands":"FRO","faeroe islands":"FRO","isle of man":"IMN",
+  "cayman islands":"CYM","british virgin islands":"VGB","virgin islands british":"VGB",
+  "us virgin islands":"VIR","virgin islands us":"VIR",
+  "turks and caicos islands":"TCA","turks and caicos is":"TCA",
+  "northern mariana islands":"MNP","northern mariana is":"MNP",
+  "saint martin":"MAF","sint maarten":"SXM",
+  "st lucia":"LCA","st kitts and nevis":"KNA",
+  "st vincent and the grenadines":"VCT","st pierre and miquelon":"SPM",
+  "st barthelemy":"BLM","st helena":"SHN",
+  "cocos keeling islands":"CCK","cocos islands":"CCK","keeling islands":"CCK",
+  "christmas island":"CXR","norfolk island":"NFK","pitcairn islands":"PCN","pitcairn":"PCN",
+  "cook islands":"COK","aland":"ALA","aland islands":"ALA",
+  "svalbard and jan mayen":"SJM","svalbard":"SJM","reunion":"REU",
+  "guadeloupe":"GLP","martinique":"MTQ","mayotte":"MYT","bermuda":"BMU",
+  "aruba":"ABW","anguilla":"AIA","montserrat":"MSR","gibraltar":"GIB",
+  "jersey":"JEY","guernsey":"GGY","wallis and futuna":"WLF",
+  "american samoa":"ASM","niue":"NIU","tokelau":"TKL"
+ };
+ /* ISO3 -> ISO2 for territories ISO2TO3 doesn't carry. */
+ var TERR3TO2={"ATA":"AQ","ATF":"TF","ESH":"EH","SHN":"SH","CCK":"CC","CXR":"CX","NFK":"NF","PCN":"PN","ALA":"AX","SJM":"SJ","BVT":"BV","HMD":"HM","IOT":"IO","SGS":"GS","FLK":"FK","XKX":"XK","BLM":"BL","MAF":"MF","SXM":"SX","CUW":"CW","BES":"BQ","REU":"RE","GLP":"GP","MTQ":"MQ","MYT":"YT","BMU":"BM","ABW":"AW","AIA":"AI","MSR":"MS","GIB":"GI","JEY":"JE","GGY":"GG","WLF":"WF","ASM":"AS","NIU":"NU","TKL":"TK","GUF":"GF","PRI":"PR","NCL":"NC","PYF":"PF","GUM":"GU","HKG":"HK","MAC":"MO","FRO":"FO","IMN":"IM","CYM":"KY","VGB":"VG","VIR":"VI","TCA":"TC","MNP":"MP"};
+ function buildIndex(){
+  var idx={};
+  var names={};
+  try{names=lbCountryNames()||{};}catch(err){}
+  Object.keys(names).forEach(function(k){idx[nrm(names[k])]=k;});
+  if(typeof ELITE!=="undefined")ELITE.forEach(function(d){idx[nrm(d.name)]=d.iso;});
+  if(typeof EUROPE!=="undefined")EUROPE.forEach(function(d){idx[nrm(d.name)]=d.iso;});
+  Object.keys(ALIAS).forEach(function(k){if(!idx[k])idx[k]=ALIAS[k];});
+  return idx;
+ }
+ function parseName(text){
+  var t=(text||"").trim().replace(/^#\d+\s+/,"");
+  return t.split(/  \(| \u00b7 |: | \u2014 | \(/)[0].trim();
+ }
+ function resolve(text){
+  var nm=parseName(text);if(!nm)return null;
+  var iso=buildIndex()[nrm(nm)]||null;
+  if(!iso)return{name:nm};
+  var inv={},m=window.ISO2TO3||{};
+  Object.keys(m).forEach(function(k){inv[m[k]]=k;});
+  return{code:inv[iso]||TERR3TO2[iso]||null,name:nm};
+ }
+ var downX=0,downY=0,downT=0;
+ map.addEventListener("pointerdown",function(e){downX=e.clientX;downY=e.clientY;downT=Date.now();});
+ map.addEventListener("click",function(e){
+  if(Math.abs(e.clientX-downX)>8||Math.abs(e.clientY-downY)>8)return;
+  if(Date.now()-downT>1200)return;
+  if(e.target&&e.target.closest&&e.target.closest(".maplibregl-control-container"))return;
+  var tries=0;
+  (function attempt(){
+   tries++;
+   var tip=null;
+   map.querySelectorAll(".maplibregl-map>div").forEach(function(el){
+    if(el.classList.contains("wf-tooltip")&&el.textContent.trim())tip=el;
+   });
+   var r=tip?resolve(tip.textContent):null;
+   if(r&&r.code){
+    if(window.openCountrySheetAny)window.openCountrySheetAny(r.code,r.name);
+    else if(window.openCountrySheet)window.openCountrySheet(r.code);
+    return;
+   }
+   /* Tooltip text lands a beat after the click on touch; retry a
+      few times before giving up. A name that resolves to no code
+      (ocean / non-country feature) simply does nothing. */
+   if(tries<4)setTimeout(attempt,120);
+  })();
+ });
 })();
 </script>
 
@@ -4152,7 +4769,7 @@ function unlockTyping(){
    before any scroll, even when already focused), and the
    vv-resize that signals the keyboard actually opened while the
    input was already focused (the after-GO tap). */
-var kbPinY=null,kbGuardRaf=0,kbSession=false,kbArmedPin=null,kbLastH=0,kbSpacer=null,kbStack=[],kbStackSig="";
+var kbPinY=null,kbGuardRaf=0,kbSession=false,kbArmedPin=null,kbLastH=0,kbSpacer=null,kbStack=[],kbStackSig="",kbIdleFrames=0,kbSugSig="";
 function kbIsCoarse(){return window.innerWidth<=700||!!(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches);}
 function kbHeight(){var vv=window.visualViewport;if(!vv)return 0;return Math.max(0,Math.round(window.innerHeight-(vv.offsetTop+vv.height)));}
 function kbPanelEls(){
@@ -4209,10 +4826,26 @@ function kbDockUpdate(){
 function kbGuardStep(){
  kbGuardRaf=0;
  if(!kbSession)return;
+ /* PERF/safety: this rAF loop used to call kbRestack() every frame
+    (fresh DOM queries + geometry reads at 60fps for the whole
+    keyboard session) and, if endTyping was ever missed (blur race,
+    tab switch mid-type), it ran FOREVER — pinning scrollY so the
+    page felt frozen and unscrollable on every tab. Now: the loop
+    only pins scroll per frame, restacks only when the suggestion
+    panel toggles (height changes arrive via the visualViewport
+    handlers -> kbDockUpdate), leaves the Daily view => session
+    over, and ~45 frames with no focus and no keyboard on screen
+    => session over. */
+ if(document.body.dataset.view!=="daily"){kbEndDock();return;}
+ if(document.activeElement!==$("dg-input")&&kbHeight()<40){
+  kbIdleFrames++;
+  if(kbIdleFrames>45){kbEndDock();return;}
+ }else kbIdleFrames=0;
  if(kbPinY!=null&&Math.abs(window.scrollY-kbPinY)>0.5){
   try{window.scrollTo(0,kbPinY);}catch(e){}
  }
- kbRestack();
+ var sg=$("dg-suggest"),wantSig=(sg&&!sg.hidden)?"s1":"s0";
+ if(wantSig!==kbSugSig){kbSugSig=wantSig;kbStackSig="";kbRestack();}
  kbGuardRaf=requestAnimationFrame(kbGuardStep);
 }
 function kbStartDock(){
@@ -4221,7 +4854,7 @@ function kbStartDock(){
  if(!form||state.today.phase!=="answer")return;
  kbPinY=(kbArmedPin!=null)?kbArmedPin:window.scrollY;
  kbArmedPin=null;
- kbSession=true;kbStackSig="";
+ kbSession=true;kbStackSig="";kbIdleFrames=0;kbSugSig="";
  var els=kbPanelEls();
  /* Measure every panel element's flow geometry BEFORE fixing
     any of them, then hold their combined slot with one spacer so
