@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>National Parks — Rank the Parks You've Visited</title>
+<meta name="description" content="Rank every US national park you've visited, Beli-style: bucket it, win head-to-head matchups, and stack-rank your list. See how everyone ranks all 63 parks.">
+<link rel="canonical" href="https://www.zachkarol.com/national-parks/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.zachkarol.com/national-parks/">
+<meta property="og:title" content="National Parks — Rank the Parks You've Visited">
+<meta property="og:description" content="Rank the national parks you've been to and see how everyone stacks all 63.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="National Parks — Rank the Parks You've Visited">
+<meta name="twitter:description" content="Rank the national parks you've been to and see how everyone stacks all 63.">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0a0a1c">
+<link rel="icon" type="image/png" sizes="32x32" href="https://www.zachkarol.com/assets/images/logo/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://www.zachkarol.com/assets/images/logo/apple-touch-icon.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#0a0a1c;--panel:#16162e;--panel2:#1d1d38;--text:#f6f2e7;--muted:#a8a3b8;--gold:#f2b705;--line:#28284c;--amazing:#2fbf5a;--good:#a6dba0;--meh:#e8845f;--na:#c9c2ae}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+header.top{padding:22px 18px 6px;max-width:860px;margin:0 auto}
+.kicker{color:var(--gold);font-weight:800;letter-spacing:.14em;font-size:12px;text-transform:uppercase}
+h1{margin:4px 0 2px;font-size:34px;line-height:1.05}
+.sub{color:var(--muted);font-size:15px;margin:0 0 8px}
+.authrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.signin{background:#2fbf5a;color:#06130a;border:0;border-radius:999px;padding:10px 18px;font-weight:800}
+.ghost{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:700}
+.authname{color:var(--muted);font-size:14px}
+nav.tabs{position:sticky;top:0;z-index:20;background:rgba(10,10,28,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:14px}
+nav.tabs .inner{max-width:860px;margin:0 auto;display:flex;gap:8px;padding:10px 18px}
+nav.tabs button{flex:1;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:10px;font-weight:800}
+nav.tabs button[aria-pressed="true"]{background:var(--gold);color:#16130a;border-color:var(--gold)}
+main{max-width:860px;margin:0 auto;padding:16px 18px 60px}
+.countline{font-size:15px;color:var(--muted);margin:2px 0 12px}
+.countline b{color:var(--text);font-size:19px}
+input.search{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px 14px;font-size:16px;margin-bottom:14px}
+input.search::placeholder{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0;color:var(--text);width:100%}
+.card img{width:100%;height:104px;object-fit:cover;display:block;background:var(--panel2)}
+.card .cn{padding:9px 11px 3px;font-weight:800;font-size:15px;line-height:1.2}
+.card .cs{padding:0 11px 10px;color:var(--muted);font-size:12.5px}
+.card.added{outline:2px solid var(--gold);outline-offset:-2px}
+.card .badge{display:inline-block;margin:0 11px 10px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#16130a;background:var(--gold);border-radius:999px;padding:3px 9px}
+section.flow{background:var(--panel);border:1px solid var(--gold);border-radius:16px;padding:16px;margin-bottom:18px}
+section.flow h2{margin:0 0 4px;font-size:20px}
+section.flow p{color:var(--muted);margin:0 0 12px;font-size:14.5px}
+.sentrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sentrow button{border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:14px 10px;font-weight:800;font-size:16px}
+.sentrow button small{display:block;font-weight:600;color:var(--muted);font-size:12.5px;margin-top:3px}
+.sentrow .b-amazing{border-color:var(--amazing)} .sentrow .b-good{border-color:var(--good)} .sentrow .b-meh{border-color:var(--meh)}
+.vsrow{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+.vsrow .vs{align-self:center;color:var(--gold);font-weight:900}
+.vsbtn{background:var(--panel2);border:1px solid var(--line);border-radius:14px;overflow:hidden;color:var(--text);padding:0;text-align:left}
+.vsbtn img{width:100%;height:120px;object-fit:cover;display:block}
+.vsbtn .vn{padding:9px 11px;font-weight:800}
+.vsbtn .vt{padding:0 11px 10px;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.flowrow{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+ol.ranklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+ol.ranklist li{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 8px}
+ol.ranklist img{width:64px;height:48px;object-fit:cover;border-radius:8px;background:var(--panel2)}
+ol.ranklist .rk{font-weight:900;color:var(--gold);min-width:26px;text-align:right;font-size:17px}
+ol.ranklist .nm{font-weight:800;flex:1;line-height:1.2}
+ol.ranklist .nm small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
+.score{font-weight:900;font-size:17px;border:2px solid var(--line);border-radius:999px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;flex:none}
+.score.amazing{border-color:var(--amazing);color:var(--amazing)} .score.good{border-color:var(--good);color:var(--good)} .score.meh{border-color:var(--meh);color:var(--meh)}
+.xbtn{background:transparent;border:0;color:var(--muted);font-size:21px;line-height:1;padding:6px}
+h3.sect{margin:24px 0 10px;font-size:17px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.primary{background:var(--gold);color:#16130a;border:0;border-radius:999px;padding:11px 20px;font-weight:800}
+.status{color:var(--muted);font-size:14px;min-height:20px;margin-top:10px}
+ol.board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+ol.board li{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 8px}
+ol.board img{width:64px;height:48px;object-fit:cover;border-radius:8px;background:var(--panel2)}
+ol.board .rk{font-weight:900;color:var(--gold);min-width:26px;text-align:right;font-size:17px}
+ol.board .nm{font-weight:800;flex:1;line-height:1.2}
+ol.board .nm small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
+ol.board .votes{color:var(--muted);font-size:13.5px;text-align:right}
+ol.board .votes b{color:var(--text);font-size:15px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:min(94vw,480px);width:480px}
+dialog::backdrop{background:rgba(4,4,14,.78)}
+dialog h2{margin:0 0 10px;font-size:20px}
+dialog canvas{width:100%;height:auto;border-radius:12px;display:block;background:var(--bg)}
+dialog .x{position:absolute;top:10px;right:12px;background:transparent;border:0;color:var(--muted);font-size:24px}
+pre.sharetext{white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px}
+footer{max-width:860px;margin:0 auto;padding:0 18px 40px;color:var(--muted);font-size:13px}
+a{color:var(--gold)}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="kicker">zachkarol.com</div>
+ <h1>National Parks</h1>
+ <p class="sub">Rank the parks you've visited — bucket each one, win the head-to-heads, stack your list. All 63 US national parks.</p>
+ <div class="authrow">
+  <button class="signin" id="np-signin" type="button">Sign in with Google</button>
+  <span class="authname" id="np-user">Sign in to save your ranking.</span>
+  <button class="ghost" id="np-signout" type="button" hidden>Sign out</button>
+ </div>
+</header>
+<nav class="tabs"><div class="inner">
+ <button type="button" id="tab-mine" aria-pressed="true">Your Ranking</button>
+ <button type="button" id="tab-board" aria-pressed="false">Everyone</button>
+</div></nav>
+<main>
+ <section id="view-mine">
+  <p class="countline"><b id="np-count">0</b> / 63 parks visited</p>
+  <section class="flow" id="np-flow" hidden></section>
+  <input class="search" id="np-search" type="search" placeholder="Search parks to add…" autocomplete="off">
+  <div class="grid" id="np-grid"></div>
+  <h3 class="sect" id="np-list-head" hidden>Your ranking</h3>
+  <ol class="ranklist" id="np-list"></ol>
+  <div id="np-na-wrap" hidden>
+   <h3 class="sect">Visited — not ranked</h3>
+   <ol class="ranklist" id="np-na-list"></ol>
+  </div>
+  <div class="btnrow">
+   <button class="primary" id="np-save" type="button">Save ranking</button>
+   <button class="ghost" id="np-card-open" type="button">Share card</button>
+  </div>
+  <p class="status" id="np-status"></p>
+ </section>
+ <section id="view-board" hidden>
+  <p class="countline">How everyone ranks the parks — score blends each ranker's bucket and stack position; more rankers, stronger signal.</p>
+  <ol class="board" id="np-board"></ol>
+  <p class="status" id="np-board-status"></p>
+ </section>
+</main>
+<footer>Photos: public web sources, one per park. Sister page: <a href="https://www.zachkarol.com/world-favorites/">World Favorites</a> — rank countries the same way.</footer>
+
+<dialog id="np-card-dialog">
+ <button class="x" id="np-card-close" type="button" aria-label="Close">×</button>
+ <h2>Your top 5 parks card</h2>
+ <canvas id="np-card-canvas" width="1080" height="1350" hidden></canvas>
+ <canvas id="np-card-preview" width="540" height="675"></canvas>
+ <pre class="sharetext" id="np-share-text"></pre>
+ <div class="btnrow">
+  <button class="primary" id="np-share-btn" type="button">Share</button>
+  <button class="ghost" id="np-copy-btn" type="button">Copy text</button>
+  <button class="ghost" id="np-download-btn" type="button">Download card</button>
+ </div>
+ <p class="status" id="np-card-status"></p>
+</dialog>
+
+<script>
+"use strict";
+var PARKS=[
+{slug:"acadia",name:"Acadia",state:"Maine"},
+{slug:"american-samoa",name:"National Park of American Samoa",state:"American Samoa"},
+{slug:"arches",name:"Arches",state:"Utah"},
+{slug:"badlands",name:"Badlands",state:"South Dakota"},
+{slug:"big-bend",name:"Big Bend",state:"Texas"},
+{slug:"biscayne",name:"Biscayne",state:"Florida"},
+{slug:"black-canyon",name:"Black Canyon of the Gunnison",state:"Colorado"},
+{slug:"bryce-canyon",name:"Bryce Canyon",state:"Utah"},
+{slug:"canyonlands",name:"Canyonlands",state:"Utah"},
+{slug:"capitol-reef",name:"Capitol Reef",state:"Utah"},
+{slug:"carlsbad-caverns",name:"Carlsbad Caverns",state:"New Mexico"},
+{slug:"channel-islands",name:"Channel Islands",state:"California"},
+{slug:"congaree",name:"Congaree",state:"South Carolina"},
+{slug:"crater-lake",name:"Crater Lake",state:"Oregon"},
+{slug:"cuyahoga-valley",name:"Cuyahoga Valley",state:"Ohio"},
+{slug:"death-valley",name:"Death Valley",state:"California · Nevada"},
+{slug:"denali",name:"Denali",state:"Alaska"},
+{slug:"dry-tortugas",name:"Dry Tortugas",state:"Florida"},
+{slug:"everglades",name:"Everglades",state:"Florida"},
+{slug:"gates-of-the-arctic",name:"Gates of the Arctic",state:"Alaska"},
+{slug:"gateway-arch",name:"Gateway Arch",state:"Missouri"},
+{slug:"glacier",name:"Glacier",state:"Montana"},
+{slug:"glacier-bay",name:"Glacier Bay",state:"Alaska"},
+{slug:"grand-canyon",name:"Grand Canyon",state:"Arizona"},
+{slug:"grand-teton",name:"Grand Teton",state:"Wyoming"},
+{slug:"great-basin",name:"Great Basin",state:"Nevada"},
+{slug:"great-sand-dunes",name:"Great Sand Dunes",state:"Colorado"},
+{slug:"great-smoky-mountains",name:"Great Smoky Mountains",state:"Tennessee · North Carolina"},
+{slug:"guadalupe-mountains",name:"Guadalupe Mountains",state:"Texas"},
+{slug:"haleakala",name:"Haleakalā",state:"Hawaii"},
+{slug:"hawaii-volcanoes",name:"Hawaiʻi Volcanoes",state:"Hawaii"},
+{slug:"hot-springs",name:"Hot Springs",state:"Arkansas"},
+{slug:"indiana-dunes",name:"Indiana Dunes",state:"Indiana"},
+{slug:"isle-royale",name:"Isle Royale",state:"Michigan"},
+{slug:"joshua-tree",name:"Joshua Tree",state:"California"},
+{slug:"katmai",name:"Katmai",state:"Alaska"},
+{slug:"kenai-fjords",name:"Kenai Fjords",state:"Alaska"},
+{slug:"kings-canyon",name:"Kings Canyon",state:"California"},
+{slug:"kobuk-valley",name:"Kobuk Valley",state:"Alaska"},
+{slug:"lake-clark",name:"Lake Clark",state:"Alaska"},
+{slug:"lassen-volcanic",name:"Lassen Volcanic",state:"California"},
+{slug:"mammoth-cave",name:"Mammoth Cave",state:"Kentucky"},
+{slug:"mesa-verde",name:"Mesa Verde",state:"Colorado"},
+{slug:"mount-rainier",name:"Mount Rainier",state:"Washington"},
+{slug:"new-river-gorge",name:"New River Gorge",state:"West Virginia"},
+{slug:"north-cascades",name:"North Cascades",state:"Washington"},
+{slug:"olympic",name:"Olympic",state:"Washington"},
+{slug:"petrified-forest",name:"Petrified Forest",state:"Arizona"},
+{slug:"pinnacles",name:"Pinnacles",state:"California"},
+{slug:"redwood",name:"Redwood",state:"California"},
+{slug:"rocky-mountain",name:"Rocky Mountain",state:"Colorado"},
+{slug:"saguaro",name:"Saguaro",state:"Arizona"},
+{slug:"sequoia",name:"Sequoia",state:"California"},
+{slug:"shenandoah",name:"Shenandoah",state:"Virginia"},
+{slug:"theodore-roosevelt",name:"Theodore Roosevelt",state:"North Dakota"},
+{slug:"virgin-islands",name:"Virgin Islands",state:"U.S. Virgin Islands"},
+{slug:"voyageurs",name:"Voyageurs",state:"Minnesota"},
+{slug:"white-sands",name:"White Sands",state:"New Mexico"},
+{slug:"wind-cave",name:"Wind Cave",state:"South Dakota"},
+{slug:"wrangell-st-elias",name:"Wrangell–St. Elias",state:"Alaska"},
+{slug:"yellowstone",name:"Yellowstone",state:"Wyoming · Montana · Idaho"},
+{slug:"yosemite",name:"Yosemite",state:"California"},
+{slug:"zion",name:"Zion",state:"Utah"}
+];
+var bySlug={};PARKS.forEach(function(p){bySlug[p.slug]=p;});
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function img(slug){return "assets/"+slug+".jpg";}
+function shortName(n){if(!n)return "Someone";var p=String(n).trim().split(/\s+/);if(p.length<2)return p[0]||"Someone";return p[0]+" "+p[p.length-1].charAt(0).toUpperCase()+".";}
+
+/* ---------- state ---------- */
+var selected=[],user=null,client=null,pending=null,loadedFor=null;
+function normEntry(e){
+ if(typeof e==="string")return{park:e,sentiment:"good"};
+ if(!e||!bySlug[e.park])return null;
+ var s=e.sentiment||"good";
+ if(s==="loved")s="amazing";if(s==="liked")s="good";if(s==="disliked")s="meh";
+ if(["amazing","good","meh","na"].indexOf(s)<0)s="good";
+ return{park:e.park,sentiment:s};
+}
+function rankedOnly(list){return list.filter(function(e){return e.sentiment!=="na";});}
+function selIndex(slug){return selected.findIndex(function(e){return e.park===slug;});}
+/* Keep each sentiment group contiguous, groups in amazing/good/meh order,
+   na entries last — the list IS the stack rank. */
+function sortSelected(){
+ var order={amazing:0,good:1,meh:2,na:3};
+ selected.sort(function(a,b){return order[a.sentiment]-order[b.sentiment];});
+}
+function parkScore(entry){
+ var bands={amazing:[8,10],good:[5.5,7.9],meh:[1,5.4]};
+ var band=bands[entry.sentiment];if(!band)return null;
+ var group=rankedOnly(selected).filter(function(e){return e.sentiment===entry.sentiment;});
+ var idx=group.findIndex(function(e){return e.park===entry.park;});if(idx<0)idx=0;
+ var frac=1-(idx+1)/(group.length+1);
+ return (band[0]+(band[1]-band[0])*frac).toFixed(1);
+}
+
+/* ---------- local draft (signed-out / pre-sign-in work) ---------- */
+var DRAFT_KEY="np-draft";
+function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(selected));}catch(e){}}
+function loadDraft(){
+ try{var d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"[]");
+  if(Array.isArray(d))return d.map(normEntry).filter(Boolean);}catch(e){}
+ return[];
+}
+function clearDraft(){try{localStorage.removeItem(DRAFT_KEY);}catch(e){}}
+function status(t){$("np-status").textContent=t||"";}
+
+/* ---------- render: picker grid ---------- */
+function renderGrid(){
+ var q=($("np-search").value||"").trim().toLowerCase();
+ var html=PARKS.filter(function(p){
+   return !q||p.name.toLowerCase().indexOf(q)>=0||p.state.toLowerCase().indexOf(q)>=0;
+ }).map(function(p){
+  var added=selIndex(p.slug)>=0;
+  return '<button type="button" class="card'+(added?" added":"")+'" data-add="'+p.slug+'" '+(pending?"disabled":"")+'>'
+   +'<img loading="lazy" src="'+img(p.slug)+'" alt="'+esc(p.name)+'">'
+   +'<div class="cn">'+esc(p.name)+'</div><div class="cs">'+esc(p.state)+'</div>'
+   +(added?'<span class="badge">Added</span>':"")
+   +'</button>';
+ }).join("");
+ $("np-grid").innerHTML=html||'<p class="status">No parks match that search.</p>';
+}
+
+/* ---------- render: your list ---------- */
+function renderList(){
+ sortSelected();
+ var ranked=rankedOnly(selected),na=selected.filter(function(e){return e.sentiment==="na";});
+ $("np-count").textContent=selected.length;
+ $("np-list-head").hidden=!ranked.length;
+ $("np-list").innerHTML=ranked.map(function(e,i){
+  var p=bySlug[e.park];
+  return '<li><span class="rk">'+(i+1)+'</span><img src="'+img(e.park)+'" alt="">'
+   +'<span class="nm">'+esc(p.name)+'<small>'+esc(p.state)+' · '+e.sentiment+'</small></span>'
+   +'<span class="score '+e.sentiment+'">'+parkScore(e)+'</span>'
+   +'<button type="button" class="xbtn" data-remove="'+e.park+'" aria-label="Remove '+esc(p.name)+'"'+(pending?" disabled":"")+'>×</button></li>';
+ }).join("");
+ $("np-na-wrap").hidden=!na.length;
+ $("np-na-list").innerHTML=na.map(function(e){
+  var p=bySlug[e.park];
+  return '<li><img src="'+img(e.park)+'" alt="">'
+   +'<span class="nm">'+esc(p.name)+'<small>'+esc(p.state)+'</small></span>'
+   +'<button type="button" class="xbtn" data-remove="'+e.park+'" aria-label="Remove '+esc(p.name)+'"'+(pending?" disabled":"")+'>×</button></li>';
+ }).join("");
+ $("np-save").disabled=!user||!selected.length||!!pending;
+ $("np-card-open").disabled=!rankedOnly(selected).length||!!pending;
+ renderFlow();renderGrid();
+}
+function renderAll(){renderList();}
+
+/* ---------- add flow: bucket, then binary head-to-head ---------- */
+function startAdd(slug){
+ if(pending||selIndex(slug)>=0)return;
+ pending={park:slug,sentiment:null,group:[],lo:0,hi:0};
+ renderAll();
+ var f=$("np-flow");if(f)f.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function finishPending(){
+ var entry={park:pending.park,sentiment:pending.sentiment};
+ var at;
+ if(pending.group.length&&pending.lo<pending.group.length)at=selIndex(pending.group[pending.lo]);
+ else if(pending.group.length)at=selIndex(pending.group[pending.group.length-1])+1;
+ else{
+  /* first entry of this sentiment: insert at the group boundary */
+  var order={amazing:0,good:1,meh:2,na:3};
+  at=selected.length;
+  for(var i=0;i<selected.length;i++){if(order[selected[i].sentiment]>order[entry.sentiment]){at=i;break;}}
+ }
+ selected.splice(at,0,entry);
+ pending=null;$("np-search").value="";status("");
+ saveDraft();renderAll();
+}
+function renderFlow(){
+ var box=$("np-flow");
+ if(!pending){box.hidden=true;box.innerHTML="";return;}
+ box.hidden=false;
+ var p=bySlug[pending.park],name=esc(p.name);
+ if(!pending.sentiment){
+  box.innerHTML='<h2>How was '+name+'?</h2><p>'+esc(p.state)+' — pick a bucket first, then it faces off against the parks already in that bucket.</p>'
+  +'<div class="sentrow">'
+  +'<button type="button" class="b-amazing" data-sent="amazing">Amazing<small>all-time tier</small></button>'
+  +'<button type="button" class="b-good" data-sent="good">Good<small>glad I went</small></button>'
+  +'<button type="button" class="b-meh" data-sent="meh">Meh<small>fine, not rushing back</small></button>'
+  +'<button type="button" data-sent="na">Visited — don\'t rank<small>counts as visited, no score</small></button>'
+  +'</div><div class="flowrow"><button type="button" class="ghost" data-cancel>Cancel</button></div>';
+  return;
+ }
+ var mid=(pending.lo+pending.hi)>>1,other=bySlug[pending.group[mid]];
+ box.innerHTML='<h2>Which was better?</h2><p>'+name+' vs '+esc(other.name)+' — winner takes the higher spot in your '+pending.sentiment+' bucket.</p>'
+ +'<div class="vsrow">'
+ +'<button type="button" class="vsbtn" data-vs="new"><img src="'+img(pending.park)+'" alt=""><div class="vn">'+name+'</div><div class="vt">New</div></button>'
+ +'<span class="vs">VS</span>'
+ +'<button type="button" class="vsbtn" data-vs="other"><img src="'+img(other.slug)+'" alt=""><div class="vn">'+esc(other.name)+'</div><div class="vt">Already ranked</div></button>'
+ +'</div><div class="flowrow"><button type="button" class="ghost" data-cancel>Cancel</button></div>';
+}
+$("np-grid").addEventListener("click",function(e){
+ var b=e.target.closest("[data-add]");if(!b||pending)return;
+ startAdd(b.dataset.add);
+});
+$("np-flow").addEventListener("click",function(e){
+ if(!pending)return;
+ if(e.target.closest("[data-cancel]")){pending=null;renderAll();return;}
+ var sb=e.target.closest("[data-sent]");
+ if(sb&&!pending.sentiment){
+  pending.sentiment=sb.dataset.sent;
+  if(pending.sentiment==="na"){pending.group=[];pending.lo=0;pending.hi=0;finishPending();return;}
+  pending.group=selected.filter(function(x){return x.sentiment===pending.sentiment;});
+  pending.lo=0;pending.hi=pending.group.length;
+  if(!pending.group.length)finishPending();else renderAll();
+  return;
+ }
+ var vb=e.target.closest("[data-vs]");
+ if(vb&&pending.sentiment){
+  var mid=(pending.lo+pending.hi)>>1;
+  if(vb.dataset.vs==="new")pending.hi=mid;else pending.lo=mid+1;
+  if(pending.lo>=pending.hi)finishPending();else renderAll();
+ }
+});
+document.addEventListener("click",function(e){
+ var r=e.target.closest("[data-remove]");
+ if(r&&!pending){var i=selIndex(r.dataset.remove);if(i>=0){selected.splice(i,1);saveDraft();renderAll();}}
+});
+$("np-search").addEventListener("input",renderGrid);
+
+/* ---------- tabs ---------- */
+function setView(v){
+ $("view-mine").hidden=v!=="mine";
+ $("view-board").hidden=v!=="board";
+ $("tab-mine").setAttribute("aria-pressed",String(v==="mine"));
+ $("tab-board").setAttribute("aria-pressed",String(v==="board"));
+ if(v==="board")loadBoard();
+ try{history.replaceState(null,"",v==="board"?"#everyone":"#yours");}catch(e){}
+}
+$("tab-mine").addEventListener("click",function(){setView("mine");});
+$("tab-board").addEventListener("click",function(){setView("board");});
+
+/* ---------- everyone board ---------- */
+function renderBoardRows(rows){
+ var norm=rows.map(function(d){
+  return{slug:d.park_slug,score:Number(d.score),rankers:Number(d.rankers||0),avg:Number(d.avg_score||0)};
+ }).filter(function(d){return bySlug[d.slug];})
+ .sort(function(a,b){return b.score-a.score||b.rankers-a.rankers;});
+ var fmt=function(x){return (x>0?"+":"")+x.toFixed(2);};
+ $("np-board").innerHTML=norm.length?norm.map(function(d,i){
+  var p=bySlug[d.slug];
+  return '<li><span class="rk">'+(i+1)+'</span><img src="'+img(d.slug)+'" alt="">'
+  +'<span class="nm">'+esc(p.name)+'<small>'+esc(p.state)+'</small></span>'
+  +'<span class="votes"><b>'+fmt(d.score)+'</b><br>avg '+fmt(d.avg)+' · '+d.rankers+(d.rankers===1?" ranker":" rankers")+'</span></li>';
+ }).join(""):'<li style="padding:14px">No rankings yet — be the first to rank a park.</li>';
+}
+async function loadBoard(){
+ var url="https://zookfvdnyenwiktihqym.supabase.co",key="sb_publishable_8uHduhwbIRQWgBqExdZjGQ__TCkj099";
+ if(!client){
+  try{
+   var rr=await fetch(url+"/rest/v1/rpc/get_park_leaderboard",{method:"POST",headers:{"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:"{}"});
+   var rows=await rr.json();
+   if(Array.isArray(rows)){renderBoardRows(rows);return;}
+  }catch(e){}
+  $("np-board").innerHTML='<li style="padding:14px">Leaderboard unavailable.</li>';return;
+ }
+ var r=await client.rpc("get_park_leaderboard");
+ if(r.error){$("np-board").innerHTML='<li style="padding:14px">Leaderboard unavailable yet.</li>';return;}
+ renderBoardRows(r.data||[]);
+}
+
+/* ---------- supabase: auth + save/load (same project/config as World Favorites) ---------- */
+async function loadMine(){
+ if(!user||!client)return;
+ var uid=user.id;
+ var r=await client.from("park_rankings").select("data").eq("user_id",uid).maybeSingle();
+ if(!user||user.id!==uid)return;
+ if(r.error){status("Could not load your saved ranking.");renderAll();return;}
+ if(r.data&&Array.isArray(r.data.data)&&r.data.data.length){
+  var seen={};selected=r.data.data.map(normEntry).filter(function(e){if(!e||seen[e.park])return false;seen[e.park]=1;return true;});
+ }else if(!selected.length){selected=loadDraft();}
+ renderAll();
+}
+function setUser(u){
+ user=u;
+ var meta=(u&&u.user_metadata)||{};
+ $("np-signin").hidden=!!u;
+ $("np-signout").hidden=!u;
+ $("np-user").textContent=u?("Signed in as "+shortName(meta.full_name||meta.name)):"Sign in to save your ranking.";
+ if(u&&loadedFor!==u.id){loadedFor=u.id;loadMine();return;}
+ if(!u){loadedFor=null;if(!selected.length)selected=loadDraft();}
+ renderAll();
+}
+if(window.supabase){
+ try{
+  var NP_AUTH_KEY="wf-auth",NP_OLD_KEY="sb-zookfvdnyenwiktihqym-auth-token";
+  if(!localStorage.getItem(NP_AUTH_KEY)&&localStorage.getItem(NP_OLD_KEY))localStorage.setItem(NP_AUTH_KEY,localStorage.getItem(NP_OLD_KEY));
+ }catch(e){}
+ client=window.supabase.createClient("https://zookfvdnyenwiktihqym.supabase.co","sb_publishable_8uHduhwbIRQWgBqExdZjGQ__TCkj099",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:"wf-auth"}});
+ client.auth.getSession().then(function(r){setUser(r.data&&r.data.session?r.data.session.user:null);}).catch(function(){setUser(null);});
+ client.auth.onAuthStateChange(function(_e,session){setUser(session?session.user:null);});
+ document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState!=="visible"||!client)return;
+  client.auth.getSession().then(function(r){
+   var s=r.data&&r.data.session;
+   if(s&&(!s.expires_at||s.expires_at*1000<Date.now()+5*60*1000))client.auth.refreshSession().catch(function(){});
+  }).catch(function(){});
+ });
+}else{
+ $("np-user").textContent="Sign-in unavailable — check connection.";
+ selected=loadDraft();
+}
+$("np-signin").addEventListener("click",async function(){
+ if(!client){status("Sign-in unavailable — check connection.");return;}
+ if(location.protocol!=="https:"&&location.protocol!=="http:"){status("Sign-in needs the live site.");return;}
+ saveDraft();status("Opening Google…");
+ var r=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
+ if(r.error)status(r.error.message);
+});
+$("np-signout").addEventListener("click",async function(){
+ selected=[];pending=null;clearDraft();loadedFor=null;
+ if(client)await client.auth.signOut();
+ setUser(null);selected=loadDraft();renderAll();status("Signed out.");
+});
+$("np-save").addEventListener("click",async function(){
+ if(!client||!user||!selected.length||pending)return;
+ sortSelected();$("np-save").disabled=true;status("Saving…");
+ var r=await client.from("park_rankings").upsert(
+  {user_id:user.id,data:selected.map(function(e){return{park:e.park,sentiment:e.sentiment};}),updated_at:new Date().toISOString()},
+  {onConflict:"user_id"});
+ status(r.error?("Could not save: "+r.error.message):"Saved.");
+ if(!r.error){clearDraft();loadBoard();}
+ renderAll();
+});
+
+/* ---------- share card (1080x1350, top 5) ---------- */
+function shareText(){
+ var ranked=rankedOnly(selected);
+ if(!ranked.length)return "0 parks ranked\nAdd your first park to make your card.";
+ var lines=ranked.slice(0,5).map(function(e,i){return (i+1)+". "+bySlug[e.park].name+" ("+parkScore(e)+")";});
+ return "My National Parks top 5 — "+selected.length+" of 63 visited\n"+lines.join("\n");
+}
+function loadImg(src){
+ return new Promise(function(res){
+  var im=new Image();
+  im.onload=function(){res(im);};
+  im.onerror=function(){res(null);};
+  im.src=src;
+ });
+}
+async function drawShareCard(){
+ var canvas=$("np-card-canvas"),ctx=canvas.getContext("2d");
+ var W=1080,H=1350;
+ ctx.fillStyle="#0a0a1c";ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle="rgba(246,242,231,.28)";ctx.lineWidth=3;ctx.strokeRect(28,28,W-56,H-56);
+ ctx.textAlign="center";
+ ctx.fillStyle="#f2b705";ctx.font="800 44px system-ui,sans-serif";
+ ctx.fillText("NATIONAL PARKS",W/2,130);
+ var meta=(user&&user.user_metadata)||{};
+ var nm=user?shortName(meta.full_name||meta.name):"My";
+ ctx.fillStyle="#f6f2e7";ctx.font="800 58px system-ui,sans-serif";
+ ctx.fillText(nm+"'s Top 5",W/2,205);
+ ctx.fillStyle="#a8a3b8";ctx.font="600 34px system-ui,sans-serif";
+ ctx.fillText(selected.length+" of 63 parks visited",W/2,262);
+ var ranked=rankedOnly(selected).slice(0,5);
+ var y=330,rowH=168;
+ for(var i=0;i<ranked.length;i++){
+  var e=ranked[i],p=bySlug[e.park];
+  ctx.fillStyle="#16162e";ctx.fillRect(70,y,W-140,rowH-24);
+  var im=await loadImg(img(e.park));
+  if(im){
+   ctx.save();
+   ctx.beginPath();ctx.rect(94,y+22,220,rowH-68);ctx.clip();
+   var sc=Math.max(220/im.width,(rowH-68)/im.height);
+   ctx.drawImage(im,94, y+22, im.width*sc, im.height*sc);
+   ctx.restore();
+  }
+  ctx.textAlign="left";
+  ctx.fillStyle="#f2b705";ctx.font="900 54px system-ui,sans-serif";
+  ctx.fillText(String(i+1),340,y+82);
+  ctx.fillStyle="#f6f2e7";ctx.font="800 42px system-ui,sans-serif";
+  ctx.fillText(p.name,410,y+72,520);
+  ctx.fillStyle="#a8a3b8";ctx.font="600 30px system-ui,sans-serif";
+  ctx.fillText(p.state,410,y+116,520);
+  var sc2=parkScore(e);
+  ctx.textAlign="right";
+  ctx.fillStyle=e.sentiment==="amazing"?"#2fbf5a":(e.sentiment==="good"?"#a6dba0":"#e8845f");
+  ctx.font="900 56px system-ui,sans-serif";
+  ctx.fillText(sc2,960,y+88);
+  ctx.textAlign="center";
+  y+=rowH;
+ }
+ ctx.fillStyle="#a8a3b8";ctx.font="600 30px system-ui,sans-serif";
+ ctx.fillText("zachkarol.com/national-parks",W/2,H-70);
+ var prev=$("np-card-preview").getContext("2d");
+ prev.clearRect(0,0,540,675);prev.drawImage(canvas,0,0,540,675);
+ $("np-share-text").textContent=shareText()+"\n\nhttps://www.zachkarol.com/national-parks/";
+}
+$("np-card-open").addEventListener("click",async function(){
+ await drawShareCard();
+ $("np-card-status").textContent="";
+ var d=$("np-card-dialog");
+ if(typeof d.showModal==="function")d.showModal();else d.setAttribute("open","");
+});
+$("np-card-close").addEventListener("click",function(){$("np-card-dialog").close();});
+$("np-card-dialog").addEventListener("click",function(e){if(e.target===e.currentTarget)e.currentTarget.close();});
+$("np-share-btn").addEventListener("click",async function(){
+ var text=shareText()+"\n\nhttps://www.zachkarol.com/national-parks/";
+ try{
+  if(navigator.share){await navigator.share({title:"My National Parks ranking",text:text});$("np-card-status").textContent="Shared.";}
+  else if(navigator.clipboard){await navigator.clipboard.writeText(text);$("np-card-status").textContent="Share text copied.";}
+  else $("np-card-status").textContent=text;
+ }catch(e){if(e&&e.name!=="AbortError")$("np-card-status").textContent="Sharing blocked here — copy the text instead.";}
+});
+$("np-copy-btn").addEventListener("click",async function(){
+ var text=shareText()+"\n\nhttps://www.zachkarol.com/national-parks/";
+ try{await navigator.clipboard.writeText(text);$("np-card-status").textContent="Copied — paste it anywhere.";}
+ catch(e){$("np-card-status").textContent=text;}
+});
+$("np-download-btn").addEventListener("click",function(){
+ try{
+  var a=document.createElement("a");
+  a.href=$("np-card-canvas").toDataURL("image/png");
+  a.download="my-national-parks-top5.png";a.click();
+ }catch(e){$("np-card-status").textContent="Card image blocked in this browser — screenshot the preview instead.";}
+});
+
+/* ---------- init ---------- */
+if(!user)selected=loadDraft();
+renderAll();
+if((location.hash||"")==="#everyone")setView("board");
+loadBoard();
+</script>
+</body>
+</html>
