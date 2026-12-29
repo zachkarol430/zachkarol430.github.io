@@ -3112,6 +3112,7 @@ ZW:["Harare","Africa","16.3M","English, Shona, Ndebele","Zimbabwe dollar (ZiG)"]
   }).join("");
  }
  async function searchPeople(q){
+  if(!user){lastFriendResults=[];renderFriendResults();friendStatus("Sign in to search for people.");return;}
   var norm=q.trim().toLowerCase().replace(/^@/,"");
   if(norm.length<2){lastFriendResults=[];renderFriendResults();friendStatus(q.trim()?"Type at least 2 letters.":"");return;}
   friendStatus("Searching…");
