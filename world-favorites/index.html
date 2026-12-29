@@ -2946,7 +2946,7 @@ ZW:["Harare","Africa","16.3M","English, Shona, Ndebele","Zimbabwe dollar (ZiG)"]
    if(e.target.closest("[data-country-close]")){countryDlgEl.close();return;}
    var a=e.target.closest("[data-country-add]");
    if(a){var code=a.dataset.countryAdd;countryDlgEl.close();
-    if(typeof setView==="function")setView("passport");
+    var pb=document.getElementById("bn-passport");if(pb)pb.click();
     startAdd(code);}
   });
   countryDlgEl.addEventListener("close",function(){countrySheetCode=null;});
