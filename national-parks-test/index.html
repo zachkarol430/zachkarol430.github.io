@@ -21,7 +21,7 @@
 *{box-sizing:border-box}
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-button{font:inherit;cursor:pointer}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.45;cursor:default}
 header.top{padding:22px 18px 6px;max-width:860px;margin:0 auto}
 .kicker{color:var(--gold);font-weight:800;letter-spacing:.14em;font-size:12px;text-transform:uppercase}
@@ -31,7 +31,7 @@ h1{margin:4px 0 2px;font-size:34px;line-height:1.05}
 .signin{background:#2fbf5a;color:#06130a;border:0;border-radius:999px;padding:10px 18px;font-weight:800}
 .ghost{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:700}
 .authname{color:var(--muted);font-size:14px}
-nav.tabs{position:sticky;top:0;z-index:20;background:rgba(10,10,28,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:14px}
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);margin-top:14px}
 nav.tabs .inner{max-width:860px;margin:0 auto;display:flex;gap:8px;padding:10px 18px}
 nav.tabs button{flex:1;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:10px;font-weight:800}
 nav.tabs button[aria-pressed="true"]{background:var(--gold);color:#16130a;border-color:var(--gold)}
@@ -92,6 +92,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 dialog::backdrop{background:rgba(4,4,14,.78)}
 dialog h2{margin:0 0 10px;font-size:20px}
 dialog canvas{width:100%;height:auto;border-radius:12px;display:block;background:var(--bg)}
+#np-card-canvas{display:none}
 dialog .x{position:absolute;top:10px;right:12px;background:transparent;border:0;color:var(--muted);font-size:24px}
 pre.sharetext{white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px}
 footer{max-width:860px;margin:0 auto;padding:0 18px 40px;color:var(--muted);font-size:13px}
@@ -111,8 +112,7 @@ a{color:var(--gold)}
 </header>
 <nav class="tabs"><div class="inner">
  <button type="button" id="tab-owner" aria-pressed="true">Zach's Parks</button>
- <button type="button" id="tab-mine" aria-pressed="false">Rank Yours</button>
- <button type="button" id="tab-board" aria-pressed="false">Everyone</button>
+ <button type="button" id="tab-mine" aria-pressed="false">Rankings</button>
 </div></nav>
 <main>
  <section id="view-owner">
@@ -122,7 +122,7 @@ a{color:var(--gold)}
   <ol class="ranklist" id="np-owner-list"></ol>
   <div id="np-owner-na-wrap" hidden>
    <h3 class="sect">Visited — not ranked yet</h3>
-   <p class="countline">In visit order, with Zach's own photos. He hasn't stack-ranked these yet — the ranked list above is ready when he does.</p>
+   <p class="countline">In visit order, with Zach's own photos — he hasn't ranked them yet.</p>
    <div class="grid ownergrid" id="np-owner-na-list"></div>
   </div>
  </section>
@@ -142,8 +142,7 @@ a{color:var(--gold)}
    <button class="ghost" id="np-card-open" type="button">Share card</button>
   </div>
   <p class="status" id="np-status"></p>
- </section>
- <section id="view-board" hidden>
+  <h3 class="sect">Everyone</h3>
   <p class="countline">How everyone ranks the parks — score blends each ranker's bucket and stack position; more rankers, stronger signal.</p>
   <ol class="board" id="np-board"></ol>
   <p class="status" id="np-board-status"></p>
@@ -358,13 +357,13 @@ function startAdd(slug){
  if(pending||selIndex(slug)>=0)return;
  pending={park:slug,sentiment:null,group:[],lo:0,hi:0};
  renderAll();
- var f=$("np-flow");if(f)f.scrollIntoView({behavior:"smooth",block:"center"});
+ var f=$("np-flow");if(f)f.scrollIntoView({block:"center"});
 }
 function finishPending(){
  var entry={park:pending.park,sentiment:pending.sentiment};
  var at;
- if(pending.group.length&&pending.lo<pending.group.length)at=selIndex(pending.group[pending.lo]);
- else if(pending.group.length)at=selIndex(pending.group[pending.group.length-1])+1;
+ if(pending.group.length&&pending.lo<pending.group.length)at=selIndex(pending.group[pending.lo].park);
+ else if(pending.group.length)at=selIndex(pending.group[pending.group.length-1].park)+1;
  else{
   /* first entry of this sentiment: insert at the group boundary */
   var order={amazing:0,good:1,meh:2,na:3};
@@ -390,7 +389,7 @@ function renderFlow(){
   +'</div><div class="flowrow"><button type="button" class="ghost" data-cancel>Cancel</button></div>';
   return;
  }
- var mid=(pending.lo+pending.hi)>>1,other=bySlug[pending.group[mid]];
+ var mid=(pending.lo+pending.hi)>>1,other=bySlug[pending.group[mid].park];
  box.innerHTML='<h2>Which was better?</h2><p>'+name+' vs '+esc(other.name)+' — winner takes the higher spot in your '+pending.sentiment+' bucket.</p>'
  +'<div class="vsrow">'
  +'<button type="button" class="vsbtn" data-vs="new"><img src="'+img(pending.park)+'" alt=""><div class="vn">'+name+'</div><div class="vt">New</div></button>'
@@ -471,16 +470,13 @@ function renderOwner(){
 function setView(v){
  $("view-owner").hidden=v!=="owner";
  $("view-mine").hidden=v!=="mine";
- $("view-board").hidden=v!=="board";
  $("tab-owner").setAttribute("aria-pressed",String(v==="owner"));
  $("tab-mine").setAttribute("aria-pressed",String(v==="mine"));
- $("tab-board").setAttribute("aria-pressed",String(v==="board"));
- if(v==="board")loadBoard();
- try{history.replaceState(null,"",v==="board"?"#everyone":(v==="mine"?"#yours":"#zachs"));}catch(e){}
+ if(v==="mine")loadBoard();
+ try{history.replaceState(null,"",v==="mine"?"#rankings":"#zachs");}catch(e){}
 }
 $("tab-owner").addEventListener("click",function(){setView("owner");});
 $("tab-mine").addEventListener("click",function(){setView("mine");});
-$("tab-board").addEventListener("click",function(){setView("board");});
 
 /* ---------- everyone board ---------- */
 function renderBoardRows(rows){
@@ -671,8 +667,8 @@ $("np-download-btn").addEventListener("click",function(){
 if(!user)selected=loadDraft();
 renderAll();
 renderOwner();
-if((location.hash||"")==="#everyone")setView("board");
-else if((location.hash||"")==="#yours")setView("mine");
+var inithash=location.hash||"";
+if(inithash==="#rankings"||inithash==="#yours"||inithash==="#everyone")setView("mine");
 loadBoard();
 </script>
 </body>
