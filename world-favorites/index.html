@@ -5120,7 +5120,11 @@ document.addEventListener("click",function(e){
   if(e.target.closest&&e.target.closest("[data-country-close]")){cd.close();return;}
   var a=e.target.closest&&e.target.closest("[data-country-add]");
   if(a){var code=a.getAttribute("data-country-add");cd.close();
-   var pb=document.getElementById("bn-passport");if(pb)pb.click();
+   document.body.dataset.view="passport";
+   document.querySelectorAll(".bottomnav button").forEach(function(x){x.removeAttribute("aria-current");});
+   var pb=document.getElementById("bn-passport");if(pb)pb.setAttribute("aria-current","page");
+   try{history.replaceState(null,"","#passport");}catch(err){}
+   window.scrollTo(0,0);
    if(typeof window.__wfStartAdd==="function")window.__wfStartAdd(code);return;}
  }
  var pd=document.getElementById("lb-person-dialog");
