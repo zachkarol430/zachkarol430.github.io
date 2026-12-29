@@ -5133,6 +5133,11 @@ document.addEventListener("click",function(e){
   if(e.target===pd){pd.close();return;}
   if(e.target.closest&&e.target.closest("[data-person-close]")){pd.close();return;}
  }
+ var kd=document.getElementById("lb-card-dialog");
+ if(kd&&kd.open){
+  if(e.target===kd){kd.close();return;}
+  if(e.target.closest&&e.target.closest("#lb-card-close")){kd.close();return;}
+ }
 },true);
 </script>
 </body></html>
