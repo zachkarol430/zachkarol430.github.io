@@ -33,6 +33,11 @@ classes: wide
         <span class="work-row__body"><strong>Staph Genomics</strong><small>Machine learning and dimensionality reduction for bacterial genomes.</small></span>
         <span class="work-row__arrow" aria-hidden="true">→</span>
       </a>
+      <a class="work-row" href="{{ '/world-favorites/' | relative_url }}">
+        <span class="work-row__mark" aria-hidden="true">🌍</span>
+        <span class="work-row__body"><strong>World Favorites</strong><small>Rank the countries you've been to, and see how expert travelers rank them.</small></span>
+        <span class="work-row__arrow" aria-hidden="true">→</span>
+      </a>
     </section>
 
     {% include comments.html comments_slug="about" preview_limit=3 %}
