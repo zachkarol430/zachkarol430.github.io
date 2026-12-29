@@ -1,121 +1,716 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>National Parks — Rank the Parks You've Visited</title>
-<meta name="description" content="Rank every US national park you've visited, Beli-style: bucket it, win head-to-head matchups, and stack-rank your list. See how everyone ranks all 63 parks.">
-<link rel="canonical" href="https://www.zachkarol.com/national-parks/">
-<meta property="og:type" content="website">
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+
+
+<!-- begin _includes/seo.html --><title>National Parks - Zach Karol</title>
+<meta name="description" content="My goal is to visit every U.S. national park.   This map is a living record of the parks I’ve explored. Select a marker to see the park and jump to my photographs and notes.        20of 63 parks visited">
+
+
+  <meta name="author" content="Zach Karol">
+  
+  <meta property="article:author" content="Zach Karol">
+  
+
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Zach Karol">
+<meta property="og:title" content="National Parks">
 <meta property="og:url" content="https://www.zachkarol.com/national-parks/">
-<meta property="og:title" content="National Parks — Rank the Parks You've Visited">
-<meta property="og:description" content="Rank the national parks you've been to and see how everyone stacks all 63.">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="National Parks — Rank the Parks You've Visited">
-<meta name="twitter:description" content="Rank the national parks you've been to and see how everyone stacks all 63.">
-<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0a0a1c">
-<link rel="icon" type="image/png" sizes="32x32" href="https://www.zachkarol.com/assets/images/logo/favicon-32x32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="https://www.zachkarol.com/assets/images/logo/apple-touch-icon.png">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+  <meta property="og:description" content="My goal is to visit every U.S. national park.   This map is a living record of the parks I’ve explored. Select a marker to see the park and jump to my photographs and notes.        20of 63 parks visited">
+
+
+
+
+
+
+
+
+
+  <meta property="article:published_time" content="2021-06-30T00:00:00+00:00">
+
+
+
+
+
+
+<link rel="canonical" href="https://www.zachkarol.com/national-parks/">
+
+
+
+
+
+
+
+  <meta name="google-site-verification" content="google-site-verification=Y3B3ENcm5gne2TMSuchOeVGwlgOPGTxB1vh--mpE1yQ" />
+
+
+
+
+
+
+<!-- end _includes/seo.html -->
+
+
+
+  <link href="/feed.xml" type="application/atom+xml" rel="alternate" title="Zach Karol Feed">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- favicon -->
+
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/images/logo/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/logo/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/images/logo/favicon-16x16.png">
+<link rel="manifest" href="/assets/images/logo/site.webmanifest">
+<link rel="shortcut icon" href="/assets/images/logo/favicon.ico">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="msapplication-config" content="/assets/images/logo/browserconfig.xml">
+<meta name="theme-color" content="#ffffff">
+
+<!-- Load the current site styles after the theme stylesheet. -->
+<link rel="stylesheet" href="/assets/css/main.css?v=20260824f">
+
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Zach Karol — Data Analyst in Chicago">
+<meta property="og:description" content="Zach Karol is a data analyst at Capital One in Chicago. Emory University Quantitative Sciences (biology). Projects in geospatial analysis, finance, and biology.">
+<meta property="og:url" content="https://www.zachkarol.com/">
+<meta property="og:image" content="https://www.zachkarol.com/assets/images/home-profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Zach Karol — Data Analyst in Chicago">
+<meta name="twitter:image" content="https://www.zachkarol.com/assets/images/home-profile.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "mainEntity": {
+    "@type": "Person",
+    "@id": "https://www.zachkarol.com/#person",
+    "name": "Zach Karol",
+    "alternateName": "Zachary Karol",
+    "url": "https://www.zachkarol.com/",
+    "image": "https://www.zachkarol.com/assets/images/home-profile.jpg",
+    "jobTitle": "Data Analyst",
+    "worksFor": {"@type": "Organization", "name": "Capital One"},
+    "alumniOf": {"@type": "CollegeOrUniversity", "name": "Emory University"},
+    "homeLocation": {"@type": "Place", "name": "Chicago, IL"},
+    "knowsAbout": ["data analysis", "geospatial analysis", "finance", "biology"],
+    "sameAs": [
+      "https://www.linkedin.com/in/zachary-karol",
+      "https://github.com/zachkarol430",
+      "https://www.instagram.com/zachkarol_lifts/"
+    ]
+  }
+}
+</script>
+<script data-goatcounter="https://zachkarol.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+<script>
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister identify setPersonProperties setPersonPropertiesForFlags setGroupPropertiesForFlags resetGroups unregisterForFlags setAnonymousId setGroupProperties addFeatureFlagsOverride featureFlags getFeatureFlags getFeatureFlag getFeatureFlagResult getFeatureFlagPayload getFeatureFlagsAndPayloads reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures onFeatureFlags onSessionId getSessionId get_distinct_id getGroups getGroupProperties get_session_replay_url get_session_recording_url startSessionRecording stopSessionRecording sessionRecordingStarted sessionRecordingStatus captureException loadToolbar debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+posthog.init('phc_mecekVf9CWq6bxujeAgwK9GDqQLqmW4cYTU4VmEJ84oL', {
+  api_host: 'https://us.i.posthog.com',
+  person_profiles: 'always',
+  autocapture: false,
+});
+</script>
+
+  </head>
+
+  <body class="layout--posts">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          Zach Karol
+          
+        </a>
+        <ul class="visible-links"></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+<div id="main" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+  
+    <div class="author__avatar">
+      <a href="/">
+        <img src="/assets/images/home-profile.jpg" alt="Zach Karol" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="/" itemprop="url">Zach Karol</a>
+    </h3>
+  </div>
+
+  <div class="author__urls-wrapper">
+    <div class="author__actions">
+      <a class="author__home" href="/">Home</a>
+      <a class="btn btn--inverse" href="https://www.linkedin.com/in/zachary-karol-4558871b6/" rel="nofollow noopener noreferrer me">Follow</a>
+    </div>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <div class="archive">
+    
+      <h1 id="page-title" class="page__title">National Parks</h1>
+    
+    <div class="parks-intro">
+  <h2>My goal is to visit every U.S. national park.</h2>
+  <p>This map is a living record of the parks I’ve explored. Select a marker to see the park and jump to my photographs and notes.</p>
+  <div class="parks-progress" aria-label="20 of 63 U.S. national parks visited">
+    <strong>20</strong><span>of 63 parks visited</span>
+    <div class="parks-progress__track"><span style="width: 31.7%"></span></div>
+  </div>
+</div>
+
+<div id="parks-map" class="parks-map" aria-label="Interactive map of national parks Zach has visited"></div>
+<p class="parks-map__hint">Select any green marker to explore that park.</p>
+
+<section class="park-journal" aria-labelledby="park-journal-title">
+  <h2 id="park-journal-title">Places I’ve been</h2>
+
+  <details class="park-entry" id="acadia">
+    <summary><span>July 4, 2018</span><h3>Acadia</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/Acadia/zach_karol_2018.JPG" alt="Zach at Acadia National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Acadia/scenic_1.jpg" alt="Coastline at Acadia" loading="lazy" />
+      <img src="/assets/images/National-parks/Acadia/scenic2.jpg" alt="Landscape at Acadia" loading="lazy" />
+      <img src="/assets/images/National-parks/Acadia/scenic3.jpg" alt="Rocky coast at Acadia" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="cuyahoga">
+    <summary><span>July 11, 2021</span><h3>Cuyahoga Valley</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/cuyohoga/boardwalk-group.jpg" alt="Zach and friends on a boardwalk in Cuyahoga Valley" loading="lazy" />
+      <img src="/assets/images/National-parks/cuyohoga/falls1.jpg" alt="Waterfall at Cuyahoga Valley" loading="lazy" />
+      <img src="/assets/images/National-parks/cuyohoga/falls2.jpg" alt="Waterfall trail at Cuyahoga Valley" loading="lazy" />
+      <img src="/assets/images/National-parks/cuyohoga/NP_sign.jpg" alt="Cuyahoga Valley National Park sign" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="indiana-dunes">
+    <summary><span>July 12, 2021</span><h3>Indiana Dunes</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/Indiana_dunes/group_pic.JPG" alt="Group at Indiana Dunes" loading="lazy" />
+      <img src="/assets/images/National-parks/Indiana_dunes/beach.JPG" alt="Beach at Indiana Dunes" loading="lazy" />
+      <img src="/assets/images/National-parks/Indiana_dunes/beach2.PNG" alt="Lake Michigan at Indiana Dunes" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="badlands">
+    <summary><span>July 16, 2021</span><h3>Badlands</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/badlands/entrance-group.jpg" alt="Zach and friends at the Badlands National Park entrance" loading="lazy" />
+      <img src="/assets/images/National-parks/badlands/sceneic2.jpg" alt="Rock formations at Badlands" loading="lazy" />
+      <img src="/assets/images/National-parks/badlands/scenic3.jpg" alt="Badlands landscape" loading="lazy" />
+      <img src="/assets/images/National-parks/badlands/sceneic4.jpg" alt="Layered formations at Badlands" loading="lazy" />
+      <img src="/assets/images/National-parks/badlands/sceneic1.jpg" alt="Prairie and formations at Badlands" loading="lazy" />
+      <img src="/assets/images/National-parks/badlands/ram.JPG" alt="Bighorn sheep at Badlands" loading="lazy" />
+      <img src="/assets/images/National-parks/badlands/gofer.jpg" alt="Wildlife at Badlands" loading="lazy" />
+      <img src="/assets/images/National-parks/badlands/video.gif" alt="Moving landscape view at Badlands" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="yellowstone">
+    <summary><span>July 19, 2021</span><h3>Yellowstone</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/yellowstone/entrance-group.jpg" alt="Zach and friends at the Yellowstone National Park entrance" loading="lazy" />
+      <img src="/assets/images/National-parks/yellowstone/scenic1.JPG" alt="Landscape at Yellowstone" loading="lazy" />
+      <img src="/assets/images/National-parks/yellowstone/buffalo.jpg" alt="Bison at Yellowstone" loading="lazy" />
+      <img src="/assets/images/National-parks/yellowstone/scenic4.JPG" alt="Mountain landscape at Yellowstone" loading="lazy" />
+      <img src="/assets/images/National-parks/yellowstone/geyeser.JPG" alt="Geyser at Yellowstone" loading="lazy" />
+      <img src="/assets/images/National-parks/yellowstone/scenic2.jpg" alt="Yellowstone scenery" loading="lazy" />
+      <img src="/assets/images/National-parks/yellowstone/scenic3.jpg" alt="Open landscape at Yellowstone" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="grand-teton">
+    <summary><span>July 22, 2021</span><h3>Grand Teton</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/teton/alpine-lake-portrait.jpg" alt="Zach beside an alpine lake in Grand Teton" loading="lazy" />
+      <img src="/assets/images/National-parks/teton/alpine-lake.jpg" alt="Zach and a friend at an alpine lake in Grand Teton" loading="lazy" />
+      <img src="/assets/images/National-parks/teton/scenic1.jpg" alt="Mountain landscape at Grand Teton" loading="lazy" />
+      <img src="/assets/images/National-parks/teton/lake1.jpg" alt="Mountain lake at Grand Teton" loading="lazy" />
+      <img src="/assets/images/National-parks/teton/lake2.jpg" alt="Lake and mountains at Grand Teton" loading="lazy" />
+      <img src="/assets/images/National-parks/teton/scenic2.jpg" alt="Grand Teton scenery" loading="lazy" />
+      <img src="/assets/images/National-parks/teton/video_lake.gif" alt="Moving lake view at Grand Teton" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="canyonlands">
+    <summary><span>July 27, 2021</span><h3>Canyonlands</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/canyonland/overlook-portrait.jpg" alt="Zach at an overlook in Canyonlands" loading="lazy" />
+      <img src="/assets/images/National-parks/canyonland/scenic1.JPG" alt="Desert landscape at Canyonlands" loading="lazy" />
+      <img src="/assets/images/National-parks/canyonland/scenic2.jpg" alt="Canyon view at Canyonlands" loading="lazy" />
+      <img src="/assets/images/National-parks/canyonland/scenic3.jpg" alt="Rock formations at Canyonlands" loading="lazy" />
+      <img src="/assets/images/National-parks/canyonland/scenic4.jpg" alt="Expansive view at Canyonlands" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="arches">
+    <summary><span>July 27, 2021</span><h3>Arches</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/Arches/group.JPG" alt="Group at Arches National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Arches/arch1.JPG" alt="Rock arch at Arches" loading="lazy" />
+      <img src="/assets/images/National-parks/Arches/arch2.JPG" alt="Arch formation at Arches" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="gateway-arch">
+    <summary><span>July 30, 2021</span><h3>Gateway Arch</h3><em>View photo</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/Gateway_Arch/arch-selfie.jpg" alt="Selfie beneath Gateway Arch in St. Louis" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="everglades">
+    <summary><span>December 20, 2022</span><h3>Everglades</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/Everglades/shark-valley-portrait.jpg" alt="Zach at Shark Valley Visitor Center in Everglades National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Everglades/sawgrass-marsh.jpg" alt="Sawgrass marsh in Everglades National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Everglades/alligator.jpg" alt="Alligator beside a boardwalk in Everglades National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Everglades/wetland-wildlife.jpg" alt="Wildlife beside an Everglades wetland" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="shenandoah">
+    <summary><span>May 5, 2023</span><h3>Shenandoah</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/Shenandoah/blue-ridge-portrait-new.jpg" alt="Zach at a Blue Ridge overlook in Shenandoah National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Shenandoah/valley-overlook.jpg" alt="Shenandoah Valley viewed from Skyline Drive" loading="lazy" />
+      <img src="/assets/images/National-parks/Shenandoah/mountain-view.jpg" alt="Blue Ridge mountain landscape in Shenandoah" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="great-smoky-mountains">
+    <summary><span>April 6, 2024</span><h3>Great Smoky Mountains</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/Great_Smoky_Mountains/mountain-trail-portrait.jpg" alt="Zach on a mountain trail in Great Smoky Mountains National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Great_Smoky_Mountains/blue-ridge-view.jpg" alt="Layered Blue Ridge view in Great Smoky Mountains National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Great_Smoky_Mountains/ridgeline.jpg" alt="Rocky ridgeline in Great Smoky Mountains National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Great_Smoky_Mountains/mountain-view.jpg" alt="Mountain landscape in Great Smoky Mountains National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Great_Smoky_Mountains/forest-overlook.jpg" alt="Forested overlook in Great Smoky Mountains National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Great_Smoky_Mountains/state-line.jpg" alt="Zach at the North Carolina and Tennessee state line" loading="lazy" />
+      <img src="/assets/images/National-parks/Great_Smoky_Mountains/alum-cave-trail.jpg" alt="Zach beneath a rock overhang on Alum Cave Trail" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="olympic">
+    <summary><span>June 24, 2024</span><h3>Olympic</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/Olympic/hurricane-ridge-portrait.jpg" alt="Zach at Hurricane Ridge in Olympic National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Olympic/2024_3159.jpg" alt="Mountain view in Olympic National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Olympic/2024_3221.jpg" alt="Lake Crescent in Olympic National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Olympic/2024_3224.jpg" alt="Forest and lake scenery in Olympic National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Olympic/2024_3243.jpg" alt="Pacific coastline in Olympic National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Olympic/2024_3265.jpg" alt="Rocky shore in Olympic National Park" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="mount-rainier">
+    <summary><span>June 27, 2024</span><h3>Mount Rainier</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/Mount_Rainier/rainier-trail-portrait.jpg" alt="Portrait on a trail below Mount Rainier" loading="lazy" />
+      <img src="/assets/images/National-parks/Mount_Rainier/narada-falls-new.png" alt="Narada Falls in Mount Rainier National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Mount_Rainier/mountain-meadow.jpg" alt="Mount Rainier rising above an alpine meadow" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="glacier">
+    <summary><span>July 1, 2024</span><h3>Glacier</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/Glacier/glacier-lake-selfie.jpg" alt="Zach overlooking a mountain lake in Glacier National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Glacier/2024_3457.jpg" alt="Alpine lake in Glacier National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Glacier/2024_3464.jpg" alt="Mountain trail in Glacier National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Glacier/2024_3509.jpg" alt="High country in Glacier National Park" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="north-cascades">
+    <summary><span>July 8, 2024</span><h3>North Cascades</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/North_Cascades/summit-selfie.jpg" alt="Zach at a summit overlook in North Cascades National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/North_Cascades/2024_3533.jpg" alt="Mountain view in North Cascades National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/North_Cascades/2024_3535.jpg" alt="Alpine trail in North Cascades National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/North_Cascades/2024_3545.jpg" alt="Turquoise alpine lake in North Cascades National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/North_Cascades/2024_3572.jpg" alt="Summit view in North Cascades National Park" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="mammoth-cave">
+    <summary><span>December 28, 2024</span><h3>Mammoth Cave</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/Mammoth_Cave/visitor-center.jpg" alt="Mammoth Cave National Park visitor-center sign" loading="lazy" />
+      <img src="/assets/images/National-parks/Mammoth_Cave/cave-passage.jpg" alt="Rock passage deep inside Mammoth Cave" loading="lazy" />
+      <img src="/assets/images/National-parks/Mammoth_Cave/cave-formations.jpg" alt="Illuminated cave formations at Mammoth Cave" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="zion">
+    <summary><span>April 18, 2026</span><h3>Zion</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/Zion/trail-companions.jpg" alt="Hikers setting out in Zion National Park" loading="lazy" />
+      <img src="/assets/images/National-parks/Zion/canyon-light.jpg" alt="Sunlight reaching the walls of the Narrows" loading="lazy" />
+      <img src="/assets/images/National-parks/Zion/virgin-river.jpg" alt="Virgin River flowing between Zion canyon walls" loading="lazy" />
+      <img src="/assets/images/National-parks/Zion/narrows-hike.jpg" alt="Hikers in the Narrows at Zion" loading="lazy" />
+      <img src="/assets/images/National-parks/Zion/canyon-overlook.jpg" alt="Panoramic overlook across Zion Canyon" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="bryce-canyon">
+    <summary><span>April 19, 2026</span><h3>Bryce Canyon</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/Bryce_Canyon/park-sign.jpg" alt="Bryce Canyon National Park entrance sign" loading="lazy" />
+      <img src="/assets/images/National-parks/Bryce_Canyon/amphitheater.jpg" alt="Bryce Amphitheater and its hoodoos" loading="lazy" />
+      <img src="/assets/images/National-parks/Bryce_Canyon/hoodoos.jpg" alt="Orange hoodoos below the Bryce Canyon rim" loading="lazy" />
+      <img src="/assets/images/National-parks/Bryce_Canyon/trail-window.jpg" alt="Hiker framed by a rock window in Bryce Canyon" loading="lazy" />
+      <img src="/assets/images/National-parks/Bryce_Canyon/rim-view.jpg" alt="Wide view across the Bryce Canyon amphitheater" loading="lazy" />
+      <img src="/assets/images/National-parks/Bryce_Canyon/hoodoo-overlook.jpg" alt="Overlook above Bryce Canyon's hoodoos" loading="lazy" />
+    </div>
+  </details>
+
+  <details class="park-entry" id="capitol-reef">
+    <summary><span>April 20, 2026</span><h3>Capitol Reef</h3><em>View photos</em></summary>
+    <div class="park-gallery">
+      <img src="/assets/images/National-parks/Capitol_Reef/cassidy-arch-portrait.jpg" alt="Zach standing above Cassidy Arch in Capitol Reef" loading="lazy" />
+      <img src="/assets/images/National-parks/Capitol_Reef/canyon-overlook.jpg" alt="Overlook above a winding canyon in Capitol Reef" loading="lazy" />
+      <img src="/assets/images/National-parks/Capitol_Reef/sandstone-domes.jpg" alt="Sandstone domes in Capitol Reef" loading="lazy" />
+      <img src="/assets/images/National-parks/Capitol_Reef/canyon-trail.jpg" alt="Trail through the cliffs of Capitol Reef" loading="lazy" />
+    </div>
+  </details>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<script>
+  (function () {
+    var mapElement = document.getElementById('parks-map');
+    if (!mapElement || typeof L === 'undefined') return;
+
+    var parks = [
+      { name: 'Acadia', state: 'Maine', lat: 44.3386, lng: -68.2733, anchor: 'acadia' },
+      { name: 'Cuyahoga Valley', state: 'Ohio', lat: 41.2808, lng: -81.5678, anchor: 'cuyahoga' },
+      { name: 'Indiana Dunes', state: 'Indiana', lat: 41.6533, lng: -87.0524, anchor: 'indiana-dunes' },
+      { name: 'Badlands', state: 'South Dakota', lat: 43.8554, lng: -102.3397, anchor: 'badlands' },
+      { name: 'Yellowstone', state: 'Wyoming', lat: 44.4280, lng: -110.5885, anchor: 'yellowstone' },
+      { name: 'Grand Teton', state: 'Wyoming', lat: 43.7904, lng: -110.6818, anchor: 'grand-teton' },
+      { name: 'Canyonlands', state: 'Utah', lat: 38.2136, lng: -109.9025, anchor: 'canyonlands' },
+      { name: 'Arches', state: 'Utah', lat: 38.7331, lng: -109.5925, anchor: 'arches' },
+      { name: 'Gateway Arch', state: 'Missouri', lat: 38.6247, lng: -90.1848, anchor: 'gateway-arch' },
+      { name: 'Everglades', state: 'Florida', lat: 25.2866, lng: -80.8987, anchor: 'everglades' },
+      { name: 'Shenandoah', state: 'Virginia', lat: 38.2928, lng: -78.6796, anchor: 'shenandoah' },
+      { name: 'Great Smoky Mountains', state: 'Tennessee / North Carolina', lat: 35.6118, lng: -83.4895, anchor: 'great-smoky-mountains' },
+      { name: 'Olympic', state: 'Washington', lat: 47.8021, lng: -123.6044, anchor: 'olympic' },
+      { name: 'Mount Rainier', state: 'Washington', lat: 46.8800, lng: -121.7269, anchor: 'mount-rainier' },
+      { name: 'Glacier', state: 'Montana', lat: 48.7596, lng: -113.7870, anchor: 'glacier' },
+      { name: 'North Cascades', state: 'Washington', lat: 48.7718, lng: -121.2985, anchor: 'north-cascades' },
+      { name: 'Mammoth Cave', state: 'Kentucky', lat: 37.1870, lng: -86.1005, anchor: 'mammoth-cave' },
+      { name: 'Zion', state: 'Utah', lat: 37.2982, lng: -113.0263, anchor: 'zion' },
+      { name: 'Bryce Canyon', state: 'Utah', lat: 37.6283, lng: -112.1677, anchor: 'bryce-canyon' },
+      { name: 'Capitol Reef', state: 'Utah', lat: 38.2001, lng: -111.1670, anchor: 'capitol-reef' }
+    ];
+
+    var map = L.map(mapElement, { scrollWheelZoom: false, minZoom: 2 });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    var parkIcon = L.divIcon({ className: 'park-marker', html: '<span></span>', iconSize: [24, 24], iconAnchor: [12, 12] });
+    var bounds = [];
+    parks.forEach(function (park) {
+      bounds.push([park.lat, park.lng]);
+      var marker = L.marker([park.lat, park.lng], { icon: parkIcon, title: 'Open ' + park.name + ' photos' }).addTo(map);
+      marker.on('click', function () {
+        var parkSection = document.getElementById(park.anchor);
+        if (!parkSection) return;
+        parkSection.open = true;
+        window.history.replaceState(null, '', '#' + park.anchor);
+        parkSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      marker.bindTooltip(park.name, { direction: 'top', offset: [0, -12] });
+    });
+    function frameParks() {
+      map.invalidateSize();
+      map.fitBounds(bounds, { padding: [36, 36], maxZoom: 4 });
+    }
+    function scaleMarkers() {
+      var scale = Math.max(0.85, Math.min(1.7, 1 + (map.getZoom() - 4) * 0.16));
+      mapElement.style.setProperty('--park-marker-scale', scale.toFixed(2));
+    }
+    map.on('zoom', scaleMarkers);
+    map.on('zoomend', scaleMarkers);
+    frameParks();
+    scaleMarkers();
+    window.setTimeout(frameParks, 250);
+    window.addEventListener('resize', frameParks);
+  }());
+</script>
+
+<section class="comments" id="comments" aria-labelledby="comments-title">
+  <h2 id="comments-title">Comments</h2>
+  
+  
+  
+  <div class="comments__archive">
+    
+    
+    
+      
+      
+
+<article id="comment-72b0f770-7a52-11ec-a9c6-f15ecd5c7409" class="js-comment comment" uid="72b0f770-7a52-11ec-a9c6-f15ecd5c7409">
+
+  <div class="comment__author">
+    Laura
+    <span class="comment__date">•
+        <a href="#comment-72b0f770-7a52-11ec-a9c6-f15ecd5c7409" title="Permalink to this comment">January 21th, 2022 00:38</a></span>
+  </div>
+
+  <div class="comment__body">
+    <p>Wow, very cool</p>
+
+  </div>
+
+
+</article>
+
+  
+    
+  
+
+  <hr style="border-top: 1px solid #ccc; background: transparent; margin-bottom: 10px;" />
+
+
+      
+    
+      
+      
+
+<article id="comment-0162a1c0-78ce-11ec-b197-fb6b8deb0575" class="js-comment comment" uid="0162a1c0-78ce-11ec-b197-fb6b8deb0575">
+
+  <div class="comment__author">
+    Noah Larco
+    <span class="comment__date">•
+        <a href="#comment-0162a1c0-78ce-11ec-b197-fb6b8deb0575" title="Permalink to this comment">January 19th, 2022 02:17</a></span>
+  </div>
+
+  <div class="comment__body">
+    <p>Very cool.</p>
+
+  </div>
+
+
+</article>
+
+  
+    
+  
+
+  <hr style="border-top: 1px solid #ccc; background: transparent; margin-bottom: 10px;" />
+
+
+      
+    
+    
+  </div>
+  
+  <div class="comments__new">
+    <p class="section-kicker">Join the conversation</p>
+    <p class="comments__note">Sign in with GitHub to leave a comment. Comments are public and connected to this page.</p>
+    <script src="https://utteranc.es/client.js" repo="zachkarol430/zachkarol430.github.io" issue-term="pathname" label="comment" theme="github-light" crossorigin="anonymous" async="">
+    </script>
+    <noscript><p>JavaScript is required to load comments.</p></noscript>
+  </div>
+</section>
+
+
+  
+
+  </div>
+</div>
+
+      
+    </div>
+
+    
+
+
+<!-- ===== Rank the Parks: added ranking feature (namespaced under #np-rank) ===== -->
+<section id="np-rank" aria-label="Rank the Parks">
 <style>
-:root{--bg:#0a0a1c;--panel:#16162e;--panel2:#1d1d38;--text:#f6f2e7;--muted:#a8a3b8;--gold:#f2b705;--line:#28284c;--amazing:#2fbf5a;--good:#a6dba0;--meh:#e8845f;--na:#c9c2ae}
-*{box-sizing:border-box}
-html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-button{font:inherit;cursor:pointer;touch-action:manipulation}
-button:disabled{opacity:.45;cursor:default}
-header.top{padding:22px 18px 6px;max-width:860px;margin:0 auto}
-.kicker{color:var(--gold);font-weight:800;letter-spacing:.14em;font-size:12px;text-transform:uppercase}
-h1{margin:4px 0 2px;font-size:34px;line-height:1.05}
-.sub{color:var(--muted);font-size:15px;margin:0 0 8px}
-.authrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
-.signin{background:#2fbf5a;color:#06130a;border:0;border-radius:999px;padding:10px 18px;font-weight:800}
-.ghost{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:700}
-.authname{color:var(--muted);font-size:14px}
-nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);margin-top:14px}
-nav.tabs .inner{max-width:860px;margin:0 auto;display:flex;gap:8px;padding:10px 18px}
-nav.tabs button{flex:1;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:10px;font-weight:800}
-nav.tabs button[aria-pressed="true"]{background:var(--gold);color:#16130a;border-color:var(--gold)}
-main{max-width:860px;margin:0 auto;padding:16px 18px 60px}
-.countline{font-size:15px;color:var(--muted);margin:2px 0 12px}
-.countline b{color:var(--text);font-size:19px}
-input.search{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px 14px;font-size:16px;margin-bottom:14px}
-input.search::placeholder{color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0;color:var(--text);width:100%}
-.card img{width:100%;height:104px;object-fit:cover;display:block;background:var(--panel2)}
-.card .cn{padding:9px 11px 3px;font-weight:800;font-size:15px;line-height:1.2}
-.card .cs{padding:0 11px 10px;color:var(--muted);font-size:12.5px}
-.card.added{outline:2px solid var(--gold);outline-offset:-2px}
-.card .badge{display:inline-block;margin:0 11px 10px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#16130a;background:var(--gold);border-radius:999px;padding:3px 9px}
-.grid.ownergrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
-.ocard{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.ocard img{width:100%;height:150px;object-fit:cover;display:block;background:var(--panel2)}
-.ocard .cn{padding:9px 11px 3px;font-weight:800;font-size:15px;line-height:1.2}
-.ocard .cs{padding:0 11px 3px;color:var(--muted);font-size:12.5px}
-.ocard .cd{padding:0 11px 10px;color:var(--gold);font-size:12.5px;font-weight:700}
-section.flow{background:var(--panel);border:1px solid var(--gold);border-radius:16px;padding:16px;margin-bottom:18px}
-section.flow h2{margin:0 0 4px;font-size:20px}
-section.flow p{color:var(--muted);margin:0 0 12px;font-size:14.5px}
-.sentrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sentrow button{border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:14px 10px;font-weight:800;font-size:16px}
-.sentrow button small{display:block;font-weight:600;color:var(--muted);font-size:12.5px;margin-top:3px}
-.sentrow .b-amazing{border-color:var(--amazing)} .sentrow .b-good{border-color:var(--good)} .sentrow .b-meh{border-color:var(--meh)}
-.vsrow{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
-.vsrow .vs{align-self:center;color:var(--gold);font-weight:900}
-.vsbtn{background:var(--panel2);border:1px solid var(--line);border-radius:14px;overflow:hidden;color:var(--text);padding:0;text-align:left}
-.vsbtn img{width:100%;height:120px;object-fit:cover;display:block}
-.vsbtn .vn{padding:9px 11px;font-weight:800}
-.vsbtn .vt{padding:0 11px 10px;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.flowrow{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
-ol.ranklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-ol.ranklist li{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 8px}
-ol.ranklist img{width:64px;height:48px;object-fit:cover;border-radius:8px;background:var(--panel2)}
-ol.ranklist .rk{font-weight:900;color:var(--gold);min-width:26px;text-align:right;font-size:17px}
-ol.ranklist .nm{font-weight:800;flex:1;line-height:1.2}
-ol.ranklist .nm small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
-.score{font-weight:900;font-size:17px;border:2px solid var(--line);border-radius:999px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;flex:none}
-.score.amazing{border-color:var(--amazing);color:var(--amazing)} .score.good{border-color:var(--good);color:var(--good)} .score.meh{border-color:var(--meh);color:var(--meh)}
-.xbtn{background:transparent;border:0;color:var(--muted);font-size:21px;line-height:1;padding:6px}
-h3.sect{margin:24px 0 10px;font-size:17px}
-.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.primary{background:var(--gold);color:#16130a;border:0;border-radius:999px;padding:11px 20px;font-weight:800}
-.status{color:var(--muted);font-size:14px;min-height:20px;margin-top:10px}
-ol.board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-ol.board li{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 8px}
-ol.board img{width:64px;height:48px;object-fit:cover;border-radius:8px;background:var(--panel2)}
-ol.board .rk{font-weight:900;color:var(--gold);min-width:26px;text-align:right;font-size:17px}
-ol.board .nm{font-weight:800;flex:1;line-height:1.2}
-ol.board .nm small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
-ol.board .votes{color:var(--muted);font-size:13.5px;text-align:right}
-ol.board .votes b{color:var(--text);font-size:15px}
-dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:min(94vw,480px);width:480px}
-dialog::backdrop{background:rgba(4,4,14,.78)}
-dialog h2{margin:0 0 10px;font-size:20px}
-dialog canvas{width:100%;height:auto;border-radius:12px;display:block;background:var(--bg)}
+#np-rank{--bg:#0a0a1c;--panel:#16162e;--panel2:#1d1d38;--text:#f6f2e7;--muted:#a8a3b8;--gold:#f2b705;--line:#28284c;--amazing:#2fbf5a;--good:#a6dba0;--meh:#e8845f;--na:#c9c2ae}
+#np-rank *{box-sizing:border-box}
+#np-rank{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+#np-rank button{font:inherit;cursor:pointer;touch-action:manipulation}
+#np-rank button:disabled{opacity:.45;cursor:default}
+#np-rank .sub{color:var(--muted);font-size:15px;margin:0 0 8px}
+#np-rank .authrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#np-rank .signin{background:#2fbf5a;color:#06130a;border:0;border-radius:999px;padding:10px 18px;font-weight:800}
+#np-rank .ghost{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:700}
+#np-rank .authname{color:var(--muted);font-size:14px}
+#np-rank nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);margin-top:14px}
+#np-rank nav.tabs .inner{max-width:860px;margin:0 auto;display:flex;gap:8px;padding:10px 18px}
+#np-rank nav.tabs button{flex:1;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:10px;font-weight:800}
+#np-rank nav.tabs button[aria-pressed="true"]{background:var(--gold);color:#16130a;border-color:var(--gold)}
+#np-rank .np-main{max-width:860px;margin:0 auto;padding:16px 18px 60px}
+#np-rank .countline{font-size:15px;color:var(--muted);margin:2px 0 12px}
+#np-rank .countline b{color:var(--text);font-size:19px}
+#np-rank input.search{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px 14px;font-size:16px;margin-bottom:14px}
+#np-rank input.search::placeholder{color:var(--muted)}
+#np-rank .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#np-rank .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0;color:var(--text);width:100%}
+#np-rank .card img{width:100%;height:104px;object-fit:cover;display:block;background:var(--panel2)}
+#np-rank .card .cn{padding:9px 11px 3px;font-weight:800;font-size:15px;line-height:1.2}
+#np-rank .card .cs{padding:0 11px 10px;color:var(--muted);font-size:12.5px}
+#np-rank .card.added{outline:2px solid var(--gold);outline-offset:-2px}
+#np-rank .card .badge{display:inline-block;margin:0 11px 10px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#16130a;background:var(--gold);border-radius:999px;padding:3px 9px}
+#np-rank .grid.ownergrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+#np-rank .ocard{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#np-rank .ocard img{width:100%;height:150px;object-fit:cover;display:block;background:var(--panel2)}
+#np-rank .ocard .cn{padding:9px 11px 3px;font-weight:800;font-size:15px;line-height:1.2}
+#np-rank .ocard .cs{padding:0 11px 3px;color:var(--muted);font-size:12.5px}
+#np-rank .ocard .cd{padding:0 11px 10px;color:var(--gold);font-size:12.5px;font-weight:700}
+#np-rank section.flow{background:var(--panel);border:1px solid var(--gold);border-radius:16px;padding:16px;margin-bottom:18px}
+#np-rank section.flow h2{margin:0 0 4px;font-size:20px}
+#np-rank section.flow p{color:var(--muted);margin:0 0 12px;font-size:14.5px}
+#np-rank .sentrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#np-rank .sentrow button{border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:14px 10px;font-weight:800;font-size:16px}
+#np-rank .sentrow button small{display:block;font-weight:600;color:var(--muted);font-size:12.5px;margin-top:3px}
+#np-rank .sentrow .b-amazing{border-color:var(--amazing)}
+#np-rank .sentrow .b-good{border-color:var(--good)}
+#np-rank .sentrow .b-meh{border-color:var(--meh)}
+#np-rank .vsrow{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+#np-rank .vsrow .vs{align-self:center;color:var(--gold);font-weight:900}
+#np-rank .vsbtn{background:var(--panel2);border:1px solid var(--line);border-radius:14px;overflow:hidden;color:var(--text);padding:0;text-align:left}
+#np-rank .vsbtn img{width:100%;height:120px;object-fit:cover;display:block}
+#np-rank .vsbtn .vn{padding:9px 11px;font-weight:800}
+#np-rank .vsbtn .vt{padding:0 11px 10px;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+#np-rank .flowrow{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+#np-rank ol.ranklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#np-rank ol.ranklist li{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 8px}
+#np-rank ol.ranklist img{width:64px;height:48px;object-fit:cover;border-radius:8px;background:var(--panel2)}
+#np-rank ol.ranklist .rk{font-weight:900;color:var(--gold);min-width:26px;text-align:right;font-size:17px}
+#np-rank ol.ranklist .nm{font-weight:800;flex:1;line-height:1.2}
+#np-rank ol.ranklist .nm small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
+#np-rank .score{font-weight:900;font-size:17px;border:2px solid var(--line);border-radius:999px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;flex:none}
+#np-rank .score.amazing{border-color:var(--amazing);color:var(--amazing)}
+#np-rank .score.good{border-color:var(--good);color:var(--good)}
+#np-rank .score.meh{border-color:var(--meh);color:var(--meh)}
+#np-rank .xbtn{background:transparent;border:0;color:var(--muted);font-size:21px;line-height:1;padding:6px}
+#np-rank h3.sect{margin:24px 0 10px;font-size:17px}
+#np-rank .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#np-rank .primary{background:var(--gold);color:#16130a;border:0;border-radius:999px;padding:11px 20px;font-weight:800}
+#np-rank .status{color:var(--muted);font-size:14px;min-height:20px;margin-top:10px}
+#np-rank ol.board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#np-rank ol.board li{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 8px}
+#np-rank ol.board img{width:64px;height:48px;object-fit:cover;border-radius:8px;background:var(--panel2)}
+#np-rank ol.board .rk{font-weight:900;color:var(--gold);min-width:26px;text-align:right;font-size:17px}
+#np-rank ol.board .nm{font-weight:800;flex:1;line-height:1.2}
+#np-rank ol.board .nm small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
+#np-rank ol.board .votes{color:var(--muted);font-size:13.5px;text-align:right}
+#np-rank ol.board .votes b{color:var(--text);font-size:15px}
+#np-rank dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:min(94vw,480px);width:480px}
+#np-rank dialog::backdrop{background:rgba(4,4,14,.78)}
+#np-rank dialog h2{margin:0 0 10px;font-size:20px}
+#np-rank dialog canvas{width:100%;height:auto;border-radius:12px;display:block;background:var(--bg)}
 #np-card-canvas{display:none}
-dialog .x{position:absolute;top:10px;right:12px;background:transparent;border:0;color:var(--muted);font-size:24px}
-pre.sharetext{white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px}
-footer{max-width:860px;margin:0 auto;padding:0 18px 40px;color:var(--muted);font-size:13px}
-a{color:var(--gold)}
+#np-rank dialog .x{position:absolute;top:10px;right:12px;background:transparent;border:0;color:var(--muted);font-size:24px}
+#np-rank pre.sharetext{white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px}
+#np-rank .np-foot{max-width:860px;margin:0 auto;padding:0 18px 40px;color:var(--muted);font-size:13px}
+#np-rank a{color:var(--gold)}
+#np-rank{border-top:1px solid var(--line);padding:26px 18px 4px}
+#np-rank .np-head{max-width:860px;margin:0 auto}
+#np-rank .np-title{margin:4px 0 2px;font-size:30px;line-height:1.1}
 </style>
-</head>
-<body>
-<header class="top">
- <div class="kicker">zachkarol.com</div>
- <h1>National Parks</h1>
- <p class="sub">Zach's own parks and photos — the 20 he's visited so far — then rank your own the same way: bucket each one, win the head-to-heads, stack your list. All 63 US national parks.</p>
+<div class="np-head">
+ <h2 class="np-title">Rank the Parks</h2>
+ <p class="sub">Rank the parks you&rsquo;ve visited, Beli-style: bucket each one, win the head-to-heads, stack your list &mdash; and see how everyone ranks all 63 US national parks.</p>
  <div class="authrow">
   <button class="signin" id="np-signin" type="button">Sign in with Google</button>
   <span class="authname" id="np-user">Sign in to save your ranking.</span>
   <button class="ghost" id="np-signout" type="button" hidden>Sign out</button>
  </div>
-</header>
+</div>
 <nav class="tabs"><div class="inner">
- <button type="button" id="tab-owner" aria-pressed="true">Zach's Parks</button>
- <button type="button" id="tab-mine" aria-pressed="false">Rankings</button>
+ <button type="button" id="np-tab-owner" aria-pressed="true">Zach's Parks</button>
+ <button type="button" id="np-tab-mine" aria-pressed="false">Rankings</button>
 </div></nav>
-<main>
- <section id="view-owner">
+<div class="np-main">
+ <section id="np-view-owner">
   <h3 class="sect" style="margin-top:2px">Zach's Parks</h3>
   <p class="countline" id="np-owner-countline" hidden><b id="np-owner-count">0</b> / 63 parks visited</p>
   <p class="countline" id="np-owner-empty">Zach hasn't posted his list yet.</p>
@@ -126,7 +721,7 @@ a{color:var(--gold)}
    <div class="grid ownergrid" id="np-owner-na-list"></div>
   </div>
  </section>
- <section id="view-mine" hidden>
+ <section id="np-view-mine" hidden>
   <p class="countline"><b id="np-count">0</b> / 63 parks visited</p>
   <section class="flow" id="np-flow" hidden></section>
   <input class="search" id="np-search" type="search" placeholder="Search parks to add…" autocomplete="off">
@@ -147,9 +742,8 @@ a{color:var(--gold)}
   <ol class="board" id="np-board"></ol>
   <p class="status" id="np-board-status"></p>
  </section>
-</main>
-<footer>Zach's Parks photos: Zach's own. Picker photos: public web sources, one per park. Sister page: <a href="https://www.zachkarol.com/world-favorites/">World Favorites</a> — rank countries the same way.</footer>
-
+</div>
+<div class="np-foot">Zach's Parks photos: Zach's own. Picker photos: public web sources, one per park. Sister page: <a href="https://www.zachkarol.com/world-favorites/">World Favorites</a> — rank countries the same way.</div>
 <dialog id="np-card-dialog">
  <button class="x" id="np-card-close" type="button" aria-label="Close">×</button>
  <h2>Your top 5 parks card</h2>
@@ -163,8 +757,9 @@ a{color:var(--gold)}
  </div>
  <p class="status" id="np-card-status"></p>
 </dialog>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+(function(){
 "use strict";
 /* ================================================================
    OWNER_PARKS — Zach's own visited parks.
@@ -468,15 +1063,15 @@ function renderOwner(){
 
 /* ---------- tabs ---------- */
 function setView(v){
- $("view-owner").hidden=v!=="owner";
- $("view-mine").hidden=v!=="mine";
- $("tab-owner").setAttribute("aria-pressed",String(v==="owner"));
- $("tab-mine").setAttribute("aria-pressed",String(v==="mine"));
+ $("np-view-owner").hidden=v!=="owner";
+ $("np-view-mine").hidden=v!=="mine";
+ $("np-tab-owner").setAttribute("aria-pressed",String(v==="owner"));
+ $("np-tab-mine").setAttribute("aria-pressed",String(v==="mine"));
  if(v==="mine")loadBoard();
  try{history.replaceState(null,"",v==="mine"?"#rankings":"#zachs");}catch(e){}
 }
-$("tab-owner").addEventListener("click",function(){setView("owner");});
-$("tab-mine").addEventListener("click",function(){setView("mine");});
+$("np-tab-owner").addEventListener("click",function(){setView("owner");});
+$("np-tab-mine").addEventListener("click",function(){setView("mine");});
 
 /* ---------- everyone board ---------- */
 function renderBoardRows(rows){
@@ -670,6 +1265,31 @@ renderOwner();
 var inithash=location.hash||"";
 if(inithash==="#rankings"||inithash==="#yours"||inithash==="#everyone")setView("mine");
 loadBoard();
+})();
 </script>
-</body>
+</section>
+<!-- ===== /Rank the Parks ===== -->
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<!-- end custom footer snippets -->
+        
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+
+
+
+  </body>
 </html>
