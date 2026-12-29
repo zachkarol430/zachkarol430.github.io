@@ -97,6 +97,16 @@ ol.ranklist .nm small{display:block;color:var(--muted);font-weight:600;font-size
 .score.good{border-color:var(--good);color:var(--good)}
 .score.meh{border-color:var(--meh);color:var(--meh)}
 .xbtn{background:transparent;border:0;color:var(--muted);font-size:21px;line-height:1;padding:6px}
+ol.allparks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ol.allparks button{display:flex;align-items:center;gap:12px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--text);text-align:left;cursor:pointer;font:inherit;touch-action:manipulation}
+ol.allparks button:disabled{opacity:.55;cursor:default}
+ol.allparks .nm{font-weight:800;flex:1;line-height:1.2}
+ol.allparks .nm small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
+.ap-score{font-weight:900;font-size:14px;border:2px solid var(--line);border-radius:999px;padding:4px 11px;flex:none}
+.ap-score.amazing{border-color:var(--amazing);color:var(--amazing)}
+.ap-score.good{border-color:var(--good);color:var(--good)}
+.ap-score.meh{border-color:var(--meh);color:var(--meh)}
+.ap-na{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#16130a;background:#c9c2ae;border-radius:999px;padding:4px 10px;flex:none}
 ol.board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 ol.board li{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 ol.board .rk{font-weight:900;color:var(--gold);min-width:26px;text-align:right;font-size:17px}
@@ -390,6 +400,8 @@ pre.sharetext{white-space:pre-wrap;background:var(--panel2);border:1px solid var
    <button class="ghost" id="np-card-open" type="button">Share card</button>
   </div>
   <p class="status" id="np-status"></p>
+  <h3 class="sect">All parks — tap to rank</h3>
+  <ol class="allparks" id="np-allparks"></ol>
   <h3 class="sect">Everyone</h3>
   <p class="countline">How everyone ranks the parks — score blends each ranker's bucket and stack position; more rankers, stronger signal.</p>
   <ol class="board" id="np-board"></ol>
@@ -711,6 +723,25 @@ $("np-search-results").addEventListener("click",function(e){
 });
 $("np-search").addEventListener("input",renderSearchResults);
 
+/* ---------- render: all-parks list (text only; row tap = same entry as a map tap) ---------- */
+function renderAllParks(){
+ var list=PARKS.slice().sort(function(a,b){return a.name.localeCompare(b.name);});
+ $("np-allparks").innerHTML=list.map(function(p){
+  var i=selIndex(p.slug),extra="";
+  if(i>=0){
+   var e=selected[i];
+   if(e.sentiment==="na")extra='<span class="ap-na">Visited</span>';
+   else extra='<span class="ap-score '+e.sentiment+'">'+parkScore(e)+' · '+e.sentiment+'</span>';
+  }
+  return '<li><button type="button" data-rank="'+p.slug+'"'+(pending?" disabled":"")+'>'
+   +'<span class="nm">'+esc(p.name)+'<small>'+esc(p.state)+'</small></span>'+extra+'</button></li>';
+ }).join("");
+}
+$("np-allparks").addEventListener("click",function(e){
+ var b=e.target.closest("[data-rank]");if(!b)return;
+ parkTap(b.dataset.rank);
+});
+
 /* ---------- render: your list (text only) ---------- */
 function renderList(){
  sortSelected();
@@ -732,7 +763,7 @@ function renderList(){
  }).join("");
  $("np-save").disabled=!user||!selected.length||!!pending;
  $("np-card-open").disabled=!rankedOnly(selected).length||!!pending;
- renderFlow();renderSearchResults();refreshMarkers();
+ renderFlow();renderSearchResults();renderAllParks();refreshMarkers();
 }
 function renderAll(){renderList();}
 
