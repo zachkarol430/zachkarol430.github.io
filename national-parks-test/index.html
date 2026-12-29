@@ -47,6 +47,12 @@ input.search::placeholder{color:var(--muted)}
 .card .cs{padding:0 11px 10px;color:var(--muted);font-size:12.5px}
 .card.added{outline:2px solid var(--gold);outline-offset:-2px}
 .card .badge{display:inline-block;margin:0 11px 10px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#16130a;background:var(--gold);border-radius:999px;padding:3px 9px}
+.grid.ownergrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.ocard{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ocard img{width:100%;height:150px;object-fit:cover;display:block;background:var(--panel2)}
+.ocard .cn{padding:9px 11px 3px;font-weight:800;font-size:15px;line-height:1.2}
+.ocard .cs{padding:0 11px 3px;color:var(--muted);font-size:12.5px}
+.ocard .cd{padding:0 11px 10px;color:var(--gold);font-size:12.5px;font-weight:700}
 section.flow{background:var(--panel);border:1px solid var(--gold);border-radius:16px;padding:16px;margin-bottom:18px}
 section.flow h2{margin:0 0 4px;font-size:20px}
 section.flow p{color:var(--muted);margin:0 0 12px;font-size:14.5px}
@@ -96,7 +102,7 @@ a{color:var(--gold)}
 <header class="top">
  <div class="kicker">zachkarol.com</div>
  <h1>National Parks</h1>
- <p class="sub">Rank the parks you've visited — bucket each one, win the head-to-heads, stack your list. All 63 US national parks.</p>
+ <p class="sub">Zach's own parks and photos — the 20 he's visited so far — then rank your own the same way: bucket each one, win the head-to-heads, stack your list. All 63 US national parks.</p>
  <div class="authrow">
   <button class="signin" id="np-signin" type="button">Sign in with Google</button>
   <span class="authname" id="np-user">Sign in to save your ranking.</span>
@@ -104,11 +110,23 @@ a{color:var(--gold)}
  </div>
 </header>
 <nav class="tabs"><div class="inner">
- <button type="button" id="tab-mine" aria-pressed="true">Your Ranking</button>
+ <button type="button" id="tab-owner" aria-pressed="true">Zach's Parks</button>
+ <button type="button" id="tab-mine" aria-pressed="false">Rank Yours</button>
  <button type="button" id="tab-board" aria-pressed="false">Everyone</button>
 </div></nav>
 <main>
- <section id="view-mine">
+ <section id="view-owner">
+  <h3 class="sect" style="margin-top:2px">Zach's Parks</h3>
+  <p class="countline" id="np-owner-countline" hidden><b id="np-owner-count">0</b> / 63 parks visited</p>
+  <p class="countline" id="np-owner-empty">Zach hasn't posted his list yet.</p>
+  <ol class="ranklist" id="np-owner-list"></ol>
+  <div id="np-owner-na-wrap" hidden>
+   <h3 class="sect">Visited — not ranked yet</h3>
+   <p class="countline">In visit order, with Zach's own photos. He hasn't stack-ranked these yet — the ranked list above is ready when he does.</p>
+   <div class="grid ownergrid" id="np-owner-na-list"></div>
+  </div>
+ </section>
+ <section id="view-mine" hidden>
   <p class="countline"><b id="np-count">0</b> / 63 parks visited</p>
   <section class="flow" id="np-flow" hidden></section>
   <input class="search" id="np-search" type="search" placeholder="Search parks to add…" autocomplete="off">
@@ -131,7 +149,7 @@ a{color:var(--gold)}
   <p class="status" id="np-board-status"></p>
  </section>
 </main>
-<footer>Photos: public web sources, one per park. Sister page: <a href="https://www.zachkarol.com/world-favorites/">World Favorites</a> — rank countries the same way.</footer>
+<footer>Zach's Parks photos: Zach's own. Picker photos: public web sources, one per park. Sister page: <a href="https://www.zachkarol.com/world-favorites/">World Favorites</a> — rank countries the same way.</footer>
 
 <dialog id="np-card-dialog">
  <button class="x" id="np-card-close" type="button" aria-label="Close">×</button>
@@ -149,6 +167,41 @@ a{color:var(--gold)}
 
 <script>
 "use strict";
+/* ================================================================
+   OWNER_PARKS — Zach's own visited parks.
+   Ranked entries come first in stack-rank order (first = his #1):
+     {park: "<slug from PARKS below>", sentiment: "amazing" | "good" | "meh"}
+   Visited-but-unranked entries use sentiment "na" and carry his
+   own photo + visit date:
+     {park: "<slug>", sentiment: "na", visited: "Jul 4, 2018",
+      date: "2018-07-04", photo: "assets/zach/<slug>.jpg"}
+   "na" entries show as photo cards under "Visited — not ranked yet",
+   sorted by visit date. Zach has NOT ranked these yet — all 20 of
+   his visited parks are "na" until he orders them himself.
+   // Zach fills this in — do not invent parks
+   ================================================================ */
+var OWNER_PARKS=[
+{park:"acadia",sentiment:"na",visited:"Jul 4, 2018",date:"2018-07-04",photo:"assets/zach/acadia.jpg"},
+{park:"cuyahoga-valley",sentiment:"na",visited:"Jul 11, 2021",date:"2021-07-11",photo:"assets/zach/cuyahoga-valley.jpg"},
+{park:"indiana-dunes",sentiment:"na",visited:"Jul 12, 2021",date:"2021-07-12",photo:"assets/zach/indiana-dunes.jpg"},
+{park:"badlands",sentiment:"na",visited:"Jul 16, 2021",date:"2021-07-16",photo:"assets/zach/badlands.jpg"},
+{park:"yellowstone",sentiment:"na",visited:"Jul 19, 2021",date:"2021-07-19",photo:"assets/zach/yellowstone.jpg"},
+{park:"grand-teton",sentiment:"na",visited:"Jul 22, 2021",date:"2021-07-22",photo:"assets/zach/grand-teton.jpg"},
+{park:"canyonlands",sentiment:"na",visited:"Jul 27, 2021",date:"2021-07-27",photo:"assets/zach/canyonlands.jpg"},
+{park:"arches",sentiment:"na",visited:"Jul 27, 2021",date:"2021-07-27",photo:"assets/zach/arches.jpg"},
+{park:"gateway-arch",sentiment:"na",visited:"Jul 30, 2021",date:"2021-07-30",photo:"assets/zach/gateway-arch.jpg"},
+{park:"everglades",sentiment:"na",visited:"Dec 20, 2022",date:"2022-12-20",photo:"assets/zach/everglades.jpg"},
+{park:"shenandoah",sentiment:"na",visited:"May 5, 2023",date:"2023-05-05",photo:"assets/zach/shenandoah.jpg"},
+{park:"great-smoky-mountains",sentiment:"na",visited:"Apr 6, 2024",date:"2024-04-06",photo:"assets/zach/great-smoky-mountains.jpg"},
+{park:"olympic",sentiment:"na",visited:"Jun 24, 2024",date:"2024-06-24",photo:"assets/zach/olympic.jpg"},
+{park:"mount-rainier",sentiment:"na",visited:"Jun 27, 2024",date:"2024-06-27",photo:"assets/zach/mount-rainier.jpg"},
+{park:"glacier",sentiment:"na",visited:"Jul 1, 2024",date:"2024-07-01",photo:"assets/zach/glacier.jpg"},
+{park:"north-cascades",sentiment:"na",visited:"Jul 8, 2024",date:"2024-07-08",photo:"assets/zach/north-cascades.jpg"},
+{park:"mammoth-cave",sentiment:"na",visited:"Dec 28, 2024",date:"2024-12-28",photo:"assets/zach/mammoth-cave.jpg"},
+{park:"zion",sentiment:"na",visited:"Apr 18, 2026",date:"2026-04-18",photo:"assets/zach/zion.jpg"},
+{park:"bryce-canyon",sentiment:"na",visited:"Apr 19, 2026",date:"2026-04-19",photo:"assets/zach/bryce-canyon.jpg"},
+{park:"capitol-reef",sentiment:"na",visited:"Apr 20, 2026",date:"2026-04-20",photo:"assets/zach/capitol-reef.jpg"}
+];
 var PARKS=[
 {slug:"acadia",name:"Acadia",state:"Maine"},
 {slug:"american-samoa",name:"National Park of American Samoa",state:"American Samoa"},
@@ -374,15 +427,58 @@ document.addEventListener("click",function(e){
 });
 $("np-search").addEventListener("input",renderGrid);
 
+/* ---------- Zach's parks (owner list, from OWNER_PARKS) ---------- */
+var OWNER_LIST=[];
+function ownerScore(entry){
+ var bands={amazing:[8,10],good:[5.5,7.9],meh:[1,5.4]};
+ var band=bands[entry.sentiment];if(!band)return null;
+ var group=OWNER_LIST.filter(function(e){return e.sentiment===entry.sentiment;});
+ var idx=group.findIndex(function(e){return e.park===entry.park;});if(idx<0)idx=0;
+ var frac=1-(idx+1)/(group.length+1);
+ return (band[0]+(band[1]-band[0])*frac).toFixed(1);
+}
+function renderOwner(){
+ var entries=OWNER_PARKS.map(function(e){
+  if(!e||!bySlug[e.park])return null;
+  var s=e.sentiment||"good";
+  if(["amazing","good","meh","na"].indexOf(s)<0)s="good";
+  return{park:e.park,sentiment:s,visited:e.visited||"",date:e.date||"",photo:e.photo||""};
+ }).filter(Boolean);
+ OWNER_LIST=entries;
+ var ranked=entries.filter(function(e){return e.sentiment!=="na";});
+ var na=entries.filter(function(e){return e.sentiment==="na";})
+  .sort(function(a,b){return (a.date||"9999")<(b.date||"9999")?-1:((a.date||"9999")>(b.date||"9999")?1:0);});
+ $("np-owner-count").textContent=entries.length;
+ $("np-owner-countline").hidden=!entries.length;
+ $("np-owner-empty").hidden=!!entries.length;
+ $("np-owner-list").innerHTML=ranked.map(function(e,i){
+  var p=bySlug[e.park];
+  return '<li><span class="rk">'+(i+1)+'</span><img src="'+(e.photo||img(e.park))+'" alt="">'
+   +'<span class="nm">'+esc(p.name)+'<small>'+esc(p.state)+' · '+e.sentiment+'</small></span>'
+   +'<span class="score '+e.sentiment+'">'+ownerScore(e)+'</span></li>';
+ }).join("");
+ $("np-owner-na-wrap").hidden=!na.length;
+ $("np-owner-na-list").innerHTML=na.map(function(e){
+  var p=bySlug[e.park];
+  return '<div class="ocard"><img loading="lazy" src="'+(e.photo||img(e.park))+'" alt="'+esc(p.name)+'">'
+   +'<div class="cn">'+esc(p.name)+'</div><div class="cs">'+esc(p.state)+'</div>'
+   +(e.visited?'<div class="cd">Visited '+esc(e.visited)+'</div>':'<div class="cd">&nbsp;</div>')
+   +'</div>';
+ }).join("");
+}
+
 /* ---------- tabs ---------- */
 function setView(v){
+ $("view-owner").hidden=v!=="owner";
  $("view-mine").hidden=v!=="mine";
  $("view-board").hidden=v!=="board";
+ $("tab-owner").setAttribute("aria-pressed",String(v==="owner"));
  $("tab-mine").setAttribute("aria-pressed",String(v==="mine"));
  $("tab-board").setAttribute("aria-pressed",String(v==="board"));
  if(v==="board")loadBoard();
- try{history.replaceState(null,"",v==="board"?"#everyone":"#yours");}catch(e){}
+ try{history.replaceState(null,"",v==="board"?"#everyone":(v==="mine"?"#yours":"#zachs"));}catch(e){}
 }
+$("tab-owner").addEventListener("click",function(){setView("owner");});
 $("tab-mine").addEventListener("click",function(){setView("mine");});
 $("tab-board").addEventListener("click",function(){setView("board");});
 
@@ -574,7 +670,9 @@ $("np-download-btn").addEventListener("click",function(){
 /* ---------- init ---------- */
 if(!user)selected=loadDraft();
 renderAll();
+renderOwner();
 if((location.hash||"")==="#everyone")setView("board");
+else if((location.hash||"")==="#yours")setView("mine");
 loadBoard();
 </script>
 </body>
