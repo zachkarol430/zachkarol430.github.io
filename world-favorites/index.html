@@ -2929,6 +2929,7 @@ ZW:["Harare","Africa","16.3M","English, Shona, Ndebele","Zimbabwe dollar (ZiG)"]
   if(!Object.keys(siteAvg).length)loadBoard();
  }
  window.openCountrySheet=openCountrySheet;
+ window.__wfStartAdd=startAdd;
  /* Fallback opener for map taps on countries outside the picker/facts
     (territories, Kosovo…): register the display name so the sheet
     still opens with the name and whatever scores/facts are known,
@@ -5105,5 +5106,29 @@ window.__daily={theme:theme,preview:!!previewTheme,themes:THEMES,num:num,shareTe
     <pre class="lb-card-text" id="lb-card-text"></pre>
     <p class="lb-status" id="lb-card-status" role="status"></p>
    </dialog>
+<script>
+/* Dialog wiring, registered after the dialogs exist (they live at body
+   level now, below the scripts that originally wired them at parse
+   time, which silently left the country sheet's x and Add buttons
+   dead). Delegated on document; double-firing with any surviving
+   original handler is harmless: close() is idempotent and startAdd
+   ignores a second call while a ranking flow is pending. */
+document.addEventListener("click",function(e){
+ var cd=document.getElementById("lb-country-dialog");
+ if(cd&&cd.open){
+  if(e.target===cd){cd.close();return;}
+  if(e.target.closest&&e.target.closest("[data-country-close]")){cd.close();return;}
+  var a=e.target.closest&&e.target.closest("[data-country-add]");
+  if(a){var code=a.getAttribute("data-country-add");cd.close();
+   if(typeof setView==="function")setView("passport");
+   if(typeof window.__wfStartAdd==="function")window.__wfStartAdd(code);return;}
+ }
+ var pd=document.getElementById("lb-person-dialog");
+ if(pd&&pd.open){
+  if(e.target===pd){pd.close();return;}
+  if(e.target.closest&&e.target.closest("[data-person-close]")){pd.close();return;}
+ }
+},true);
+</script>
 </body></html>
 <script>!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split('.');2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement('script')).type='text/javascript',p.async=!0,p.src=s.api_host.replace('.i.posthog.com','-assets.i.posthog.com')+'/static/array.js',(r=t.getElementsByTagName('script')[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a='posthog',u.people=u.people||[],u.toString=function(t){var e='posthog';return'posthog'!==a&&(e+='.'+a),t||(e+=' (stub)'),e},u.people.toString=function(){return u.toString(1)+'.people (stub)'},o='capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatureEnrollment getSurveys getActiveMatchingSurveys getFeatureFlagResult get_session_id'.split(' '),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init('phc_mecekVf9CWq6bxujeAgwK9GDqQLqmW4cYTU4VmEJ84oL',{api_host:'https://us.i.posthog.com',person_profiles:'always',autocapture:false,capture_pageview:true});</script>
