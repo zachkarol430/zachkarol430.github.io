@@ -1820,7 +1820,7 @@ function drawShareCard(){
  ctx.fillText("NATIONAL PARKS",80,305,920);
  try{ctx.letterSpacing="0px";}catch(e){}
  /* top 5 list — numbered serif rows, score right, hairline dividers */
- var y=455,rowH=74;
+ var rowH=68,y=448+Math.max(0,5-ranked.length)*34;
  for(var i=0;i<ranked.length;i++){
   var e=ranked[i],p=bySlug[e.park];
   ctx.fillStyle=INK;
@@ -1840,7 +1840,7 @@ function drawShareCard(){
   y+=rowH;
  }
  /* scene — the #1 park's own poster art fills the lower ~45% */
- var sceneTop=742,sceneH=H-sceneTop;
+ var sceneTop=752,sceneH=H-sceneTop;
  ctx.save();
  ctx.beginPath();ctx.rect(0,sceneTop,W,sceneH);ctx.clip();
  ctx.translate(0,sceneTop);
