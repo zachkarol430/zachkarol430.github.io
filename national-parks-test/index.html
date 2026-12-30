@@ -78,6 +78,13 @@ input.search::placeholder{color:var(--muted)}
 section.flow{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:860px;margin:0 auto;z-index:1200;background:var(--panel);border:1px solid var(--gold);border-bottom:0;border-radius:18px 18px 0 0;padding:16px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -12px 36px rgba(0,0,0,.55);max-height:84vh;overflow-y:auto;animation:np-sheet-in .18s ease-out}
 @keyframes np-sheet-in{from{transform:translateY(16px)}to{transform:translateY(0)}}
 body.flow-open{padding-bottom:330px}
+.savebar{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:860px;margin:0 auto;z-index:1100;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;box-shadow:0 -8px 24px rgba(0,0,0,.45)}
+.savebar[hidden]{display:none}
+body.flow-open .savebar{display:none}
+body.savebar-open:not(.flow-open){padding-bottom:84px}
+.savebar .sb-count{flex:1;font-weight:700;font-size:14.5px}
+.savebar .sb-count.saved{color:var(--good);font-weight:800}
+.savebar button{flex:none}
 section.flow h2{margin:0 0 4px;font-size:20px}
 section.flow p{color:var(--muted);margin:0 0 12px;font-size:14.5px}
 .sentrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -398,6 +405,10 @@ pre.sharetext{white-space:pre-wrap;background:var(--panel2);border:1px solid var
   <div class="legend"><span>Least liked</span><span class="grad"></span><span>Most liked</span><span class="sw" style="background:#55556e"></span>Not ranked<span class="sw" style="background:#c9c2ae"></span>Visited, not ranked</div>
   <p class="park-info" id="np-park-info">Tap a park on the map to rank it. Alaska, Hawaii and the territory parks are on the map too — zoom out, or use the search box.</p>
   <section class="flow" id="np-flow" hidden></section>
+  <div class="savebar" id="np-savebar" hidden>
+   <span class="sb-count" id="np-savebar-count"></span>
+   <button class="primary" id="np-savebar-btn" type="button">Save ranking</button>
+  </div>
   <h3 class="sect" id="np-list-head" hidden>Your ranking</h3>
   <ol class="ranklist" id="np-list"></ol>
   <div id="np-na-wrap" hidden>
@@ -411,10 +422,12 @@ pre.sharetext{white-space:pre-wrap;background:var(--panel2);border:1px solid var
   <p class="status" id="np-status"></p>
   <h3 class="sect">All parks — tap to rank</h3>
   <ol class="allparks" id="np-allparks"></ol>
+  <div id="np-board-wrap" hidden>
   <h3 class="sect">Everyone</h3>
   <p class="countline">How everyone ranks the parks — score blends each ranker's bucket and stack position; more rankers, stronger signal.</p>
   <ol class="board" id="np-board"></ol>
   <p class="status" id="np-board-status"></p>
+  </div>
  </section>
 </div>
 <div class="page-foot">Park photos on Zach's Parks: Zach's own. Sister page: <a href="https://www.zachkarol.com/world-favorites/">World Favorites</a> — rank countries the same way.</div>
@@ -582,6 +595,7 @@ function shortName(n){if(!n)return "Someone";var p=String(n).trim().split(/\s+/)
 
 /* ---------- state ---------- */
 var selected=[],user=null,client=null,pending=null,loadedFor=null;
+var savedSnapshot="[]",saveFlash=false,saveFlashTimer=null,boardLoaded=false;
 function normEntry(e){
  if(typeof e==="string")return{park:e,sentiment:"good"};
  if(!e||!bySlug[e.park])return null;
@@ -617,6 +631,34 @@ function loadDraft(){
 }
 function clearDraft(){try{localStorage.removeItem(DRAFT_KEY);}catch(e){}}
 function status(t){$("np-status").textContent=t||"";}
+
+/* ---------- unsaved-changes tracking + sticky save bar ---------- */
+/* savedSnapshot is the ranking exactly as last loaded from / saved to the
+   server ("[]" = nothing saved). Any difference from the current list —
+   park set, bucket, or stack order — is an unsaved change. */
+function snapshotOf(list){
+ var order={amazing:0,good:1,meh:2,na:3};
+ return JSON.stringify(list.slice().sort(function(a,b){return order[a.sentiment]-order[b.sentiment];})
+  .map(function(e){return{park:e.park,sentiment:e.sentiment};}));
+}
+function isDirty(){return snapshotOf(selected)!==savedSnapshot;}
+function updateSaveBar(){
+ var bar=$("np-savebar");if(!bar)return;
+ var show=!$("np-view-rank").hidden&&!pending&&(saveFlash||isDirty());
+ bar.hidden=!show;
+ document.body.classList.toggle("savebar-open",show);
+ if(!show)return;
+ var btn=$("np-savebar-btn"),label=$("np-savebar-count");
+ if(saveFlash){
+  label.textContent="Saved ✓";label.classList.add("saved");btn.hidden=true;
+ }else{
+  label.classList.remove("saved");
+  var n=selected.length;
+  label.textContent=n+(n===1?" park":" parks")+" ranked · unsaved changes";
+  btn.hidden=false;btn.disabled=false;
+  btn.textContent=user?"Save ranking":"Sign in to save";
+ }
+}
 
 /* ---------- rankings map ---------- */
 var rankMap=null,markers={},mapMode="yours";
@@ -707,6 +749,8 @@ function setMapMode(m){
  $("np-park-info").textContent=m==="everyone"
   ?"Everyone mode — dots are colored by the site-wide average. Tap a park to see its score."
   :"Tap a park on the map to rank it. Alaska, Hawaii and the territory parks are on the map too — zoom out, or use the search box.";
+ $("np-board-wrap").hidden=m!=="everyone";
+ if(m==="everyone"&&!boardLoaded)loadBoard();
  refreshMarkers();
 }
 $("np-mode-yours").addEventListener("click",function(){setMapMode("yours");});
@@ -797,7 +841,7 @@ function renderList(){
  }).join("");
  $("np-save").disabled=!user||!selected.length||!!pending;
  $("np-card-open").disabled=!rankedOnly(selected).length||!!pending;
- renderFlow();renderSearchResults();renderAllParks();refreshMarkers();
+ renderFlow();renderSearchResults();renderAllParks();refreshMarkers();updateSaveBar();
 }
 function renderAll(){renderList();}
 
@@ -894,9 +938,10 @@ function setView(v){
  $("np-view-rank").hidden=v!=="rank";
  $("np-tab-zach").setAttribute("aria-pressed",String(v==="zach"));
  $("np-tab-rank").setAttribute("aria-pressed",String(v==="rank"));
- if(v==="rank"){initRankMap();loadBoard();}
+ if(v==="rank"){initRankMap();if(mapMode==="everyone"&&!boardLoaded)loadBoard();}
  if(v==="zach"&&window.__zkMap){window.__zkMap.invalidateSize();if(window.__zkFrame)window.__zkFrame();}
  try{history.replaceState(null,"",v==="rank"?"#rankings":"#zachs");}catch(e){}
+ updateSaveBar();
 }
 $("np-tab-zach").addEventListener("click",function(){setView("zach");});
 $("np-tab-rank").addEventListener("click",function(){setView("rank");});
@@ -918,6 +963,7 @@ function renderBoardRows(rows){
  refreshMarkers();
 }
 async function loadBoard(){
+ boardLoaded=true;
  var url="https://zookfvdnyenwiktihqym.supabase.co",key="sb_publishable_8uHduhwbIRQWgBqExdZjGQ__TCkj099";
  if(!client){
   try{
@@ -941,6 +987,7 @@ async function loadMine(){
  if(r.error){status("Could not load your saved ranking.");renderAll();return;}
  if(r.data&&Array.isArray(r.data.data)&&r.data.data.length){
   var seen={};selected=r.data.data.map(normEntry).filter(function(e){if(!e||seen[e.park])return false;seen[e.park]=1;return true;});
+  savedSnapshot=snapshotOf(selected);
  }else if(!selected.length){selected=loadDraft();}
  renderAll();
 }
@@ -981,19 +1028,29 @@ $("np-signin").addEventListener("click",async function(){
  if(r.error)status(r.error.message);
 });
 $("np-signout").addEventListener("click",async function(){
- selected=[];pending=null;flowScrollY=null;clearDraft();loadedFor=null;
+ selected=[];pending=null;flowScrollY=null;clearDraft();loadedFor=null;savedSnapshot="[]";saveFlash=false;
  if(client)await client.auth.signOut();
  setUser(null);selected=loadDraft();renderAll();status("Signed out.");
 });
-$("np-save").addEventListener("click",async function(){
- if(!client||!user||!selected.length||pending)return;
- sortSelected();$("np-save").disabled=true;status("Saving…");
+async function doSave(){
+ if(!client||!user||pending)return;
+ sortSelected();$("np-save").disabled=true;$("np-savebar-btn").disabled=true;status("Saving…");
  var r=await client.from("park_rankings").upsert(
   {user_id:user.id,data:selected.map(function(e){return{park:e.park,sentiment:e.sentiment};}),updated_at:new Date().toISOString()},
   {onConflict:"user_id"});
  status(r.error?("Could not save: "+r.error.message):"Saved.");
- if(!r.error){clearDraft();loadBoard();}
+ if(!r.error){
+  savedSnapshot=snapshotOf(selected);clearDraft();
+  saveFlash=true;clearTimeout(saveFlashTimer);
+  saveFlashTimer=setTimeout(function(){saveFlash=false;updateSaveBar();},2400);
+  if(mapMode==="everyone")loadBoard();else boardLoaded=false;
+ }
  renderAll();
+}
+$("np-save").addEventListener("click",doSave);
+$("np-savebar-btn").addEventListener("click",function(){
+ if(!user){$("np-signin").click();return;}
+ doSave();
 });
 
 /* ---------- share card (1080x1350, top 5, text-only) ---------- */
@@ -1077,7 +1134,7 @@ if(!user)selected=loadDraft();
 renderAll();
 var inithash=location.hash||"";
 if(inithash==="#rankings"||inithash==="#yours"||inithash==="#everyone")setView("rank");
-loadBoard();
+if(mapMode==="everyone")loadBoard();
 })();
 
 </script>
