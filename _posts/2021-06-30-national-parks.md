@@ -1,7 +1,7 @@
 ---
 layout: posts
 title: National Parks
-permalink: /national-parks/
+permalink: /national-parks-old/
 comments: true
 tags:
   - Personal
