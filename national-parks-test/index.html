@@ -75,7 +75,9 @@ input.search::placeholder{color:var(--muted)}
 .legend .sw{width:12px;height:12px;border-radius:50%;display:inline-block;margin-left:10px;border:1px solid rgba(255,255,255,.25)}
 .park-info{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--muted);font-size:14.5px;margin:0 0 14px;line-height:1.45}
 .park-info b{color:var(--text)}
-section.flow{background:var(--panel);border:1px solid var(--gold);border-radius:16px;padding:16px;margin-bottom:18px}
+section.flow{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:860px;margin:0 auto;z-index:1200;background:var(--panel);border:1px solid var(--gold);border-bottom:0;border-radius:18px 18px 0 0;padding:16px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -12px 36px rgba(0,0,0,.55);max-height:84vh;overflow-y:auto;animation:np-sheet-in .18s ease-out}
+@keyframes np-sheet-in{from{transform:translateY(16px)}to{transform:translateY(0)}}
+body.flow-open{padding-bottom:330px}
 section.flow h2{margin:0 0 4px;font-size:20px}
 section.flow p{color:var(--muted);margin:0 0 12px;font-size:14.5px}
 .sentrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -802,8 +804,9 @@ function renderAll(){renderList();}
 /* ---------- add flow: bucket, then binary head-to-head ---------- */
 /* Scroll preservation: ranking must never move the page. When a flow opens we
    remember scrollY; after every re-render the flow causes we put it back, so
-   the user stays exactly where they tapped — the flow box renders inline and
-   finishing/canceling leaves them looking at the row they tapped. */
+   the user stays exactly where they tapped — the flow itself is a fixed
+   bottom sheet, and finishing/canceling leaves them looking at the row they
+   tapped. */
 var flowScrollY=null;
 function restoreFlowScroll(){
  if(flowScrollY==null)return;
@@ -835,6 +838,11 @@ function finishPending(){
 }
 function renderFlow(){
  var box=$("np-flow");
+ /* The flow renders as a fixed bottom sheet (see section.flow CSS): it comes
+    to the user wherever they tapped, so opening/closing it never shifts the
+    page layout. body.flow-open adds bottom padding while the sheet is up so
+    the last list rows can still be scrolled clear of it. */
+ document.body.classList.toggle("flow-open",!!pending);
  if(!pending){box.hidden=true;box.innerHTML="";return;}
  box.hidden=false;
  var p=bySlug[pending.park],name=esc(p.name);
