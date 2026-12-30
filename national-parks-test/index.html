@@ -42,7 +42,7 @@ h3.sect{margin:24px 0 10px;font-size:17px}
 .parks-map{height:440px;border-radius:16px;border:1px solid var(--line);overflow:hidden;background:#101024;z-index:0}
 .parks-map__hint{color:var(--muted);font-size:14px;margin:8px 0 4px}
 .park-marker{background:transparent;border:0}
-.park-marker span{display:block;width:18px;height:18px;margin:3px;border-radius:50%;background:#2fbf5a;border:2px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.55);transform:scale(var(--park-marker-scale,1))}
+.park-marker span{display:block;width:18px;height:18px;margin:3px;border-radius:50%;background:#2fbf5a;border:2.5px solid #fff;box-shadow:0 0 0 1.5px rgba(6,30,12,.6),0 1px 6px rgba(0,0,0,.6);transform:scale(var(--park-marker-scale,1))}
 .park-journal{margin-top:22px}
 .park-journal>h2{font-size:24px;margin:0 0 14px}
 .park-entry{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:0 0 12px;overflow:hidden}
@@ -51,8 +51,11 @@ h3.sect{margin:24px 0 10px;font-size:17px}
 .park-entry summary>span{color:var(--muted);font-size:13px;min-width:118px}
 .park-entry summary h3{margin:0;font-size:18px;flex:1}
 .park-entry summary em{color:var(--gold);font-style:normal;font-weight:700;font-size:13.5px;white-space:nowrap}
-.park-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;padding:2px 16px 16px}
-.park-gallery img{width:100%;height:180px;object-fit:cover;border-radius:10px;display:block;background:var(--panel2)}
+.park-gallery{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:2px 16px 16px}
+.park-gallery img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block;background:var(--panel2);aspect-ratio:4/3}
+.park-gallery img:nth-child(6n+3),.park-gallery img:nth-child(6n){grid-column:span 2;aspect-ratio:16/9}
+.park-gallery img:nth-child(6n+4){aspect-ratio:3/4}
+.park-gallery img:nth-child(6n+4):last-child,.park-gallery img:nth-child(6n+1):last-child{grid-column:span 2;aspect-ratio:16/9}
 /* ---------- Rankings tab ---------- */
 .authrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 4px}
 .signin{background:#2fbf5a;color:#06130a;border:0;border-radius:999px;padding:10px 18px;font-weight:800}
@@ -454,9 +457,9 @@ pre.sharetext{white-space:pre-wrap;background:var(--panel2);border:1px solid var
 
     var map = L.map(mapElement, { scrollWheelZoom: false, minZoom: 2 });
     window.__zkMap = map;
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 18,
-      attribution: '&copy; OpenStreetMap contributors'
+    L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+      maxZoom: 17,
+      attribution: '&copy; OpenStreetMap contributors, SRTM | style: &copy; OpenTopoMap (CC-BY-SA)'
     }).addTo(map);
 
     var parkIcon = L.divIcon({ className: 'park-marker', html: '<span></span>', iconSize: [24, 24], iconAnchor: [12, 12] });
@@ -640,11 +643,11 @@ function initRankMap(){
  if(rankMap){rankMap.invalidateSize();return;}
  if(typeof L==="undefined")return;
  rankMap=L.map("np-map",{scrollWheelZoom:false,minZoom:2,worldCopyJump:true});
- L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-  maxZoom:18,attribution:"&copy; OpenStreetMap contributors"
+ L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{
+  maxZoom:17,attribution:"&copy; OpenStreetMap contributors, SRTM | style: &copy; OpenTopoMap (CC-BY-SA)"
  }).addTo(rankMap);
  PARKS.forEach(function(p){
-  var m=L.circleMarker([p.lat,p.lng],{radius:9,weight:2,color:"#0a0a1c",fillColor:"#55556e",fillOpacity:.95});
+  var m=L.circleMarker([p.lat,p.lng],{radius:9,weight:3,color:"#0a0a1c",fillColor:"#55556e",fillOpacity:.95});
   m.addTo(rankMap);
   m.bindTooltip(p.name,{direction:"top",offset:[0,-8]});
   m.on("click",function(){parkTap(p.slug);});
