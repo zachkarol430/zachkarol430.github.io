@@ -800,11 +800,22 @@ function renderList(){
 function renderAll(){renderList();}
 
 /* ---------- add flow: bucket, then binary head-to-head ---------- */
+/* Scroll preservation: ranking must never move the page. When a flow opens we
+   remember scrollY; after every re-render the flow causes we put it back, so
+   the user stays exactly where they tapped — the flow box renders inline and
+   finishing/canceling leaves them looking at the row they tapped. */
+var flowScrollY=null;
+function restoreFlowScroll(){
+ if(flowScrollY==null)return;
+ if((window.scrollY||0)!==flowScrollY)window.scrollTo(0,flowScrollY);
+}
+function endFlowScroll(){restoreFlowScroll();flowScrollY=null;}
 function startAdd(slug){
  if(pending||selIndex(slug)>=0)return;
+ flowScrollY=window.scrollY||0;
  pending={park:slug,sentiment:null,group:[],lo:0,hi:0};
  renderAll();
- var f=$("np-flow");if(f)f.scrollIntoView({block:"center"});
+ restoreFlowScroll();
 }
 function finishPending(){
  var entry={park:pending.park,sentiment:pending.sentiment};
@@ -820,6 +831,7 @@ function finishPending(){
  selected.splice(at,0,entry);
  pending=null;$("np-search").value="";status("");
  saveDraft();renderAll();
+ endFlowScroll();
 }
 function renderFlow(){
  var box=$("np-flow");
@@ -846,21 +858,21 @@ function renderFlow(){
 }
 $("np-flow").addEventListener("click",function(e){
  if(!pending)return;
- if(e.target.closest("[data-cancel]")){pending=null;renderAll();return;}
+ if(e.target.closest("[data-cancel]")){pending=null;renderAll();endFlowScroll();return;}
  var sb=e.target.closest("[data-sent]");
  if(sb&&!pending.sentiment){
   pending.sentiment=sb.dataset.sent;
   if(pending.sentiment==="na"){pending.group=[];pending.lo=0;pending.hi=0;finishPending();return;}
   pending.group=selected.filter(function(x){return x.sentiment===pending.sentiment;});
   pending.lo=0;pending.hi=pending.group.length;
-  if(!pending.group.length)finishPending();else renderAll();
+  if(!pending.group.length)finishPending();else{renderAll();restoreFlowScroll();}
   return;
  }
  var vb=e.target.closest("[data-vs]");
  if(vb&&pending.sentiment){
   var mid=(pending.lo+pending.hi)>>1;
   if(vb.dataset.vs==="new")pending.hi=mid;else pending.lo=mid+1;
-  if(pending.lo>=pending.hi)finishPending();else renderAll();
+  if(pending.lo>=pending.hi)finishPending();else{renderAll();restoreFlowScroll();}
  }
 });
 document.addEventListener("click",function(e){
@@ -961,7 +973,7 @@ $("np-signin").addEventListener("click",async function(){
  if(r.error)status(r.error.message);
 });
 $("np-signout").addEventListener("click",async function(){
- selected=[];pending=null;clearDraft();loadedFor=null;
+ selected=[];pending=null;flowScrollY=null;clearDraft();loadedFor=null;
  if(client)await client.auth.signOut();
  setUser(null);selected=loadDraft();renderAll();status("Signed out.");
 });
