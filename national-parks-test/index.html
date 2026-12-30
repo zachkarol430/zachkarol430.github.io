@@ -110,6 +110,10 @@ ol.allparks .nm small{display:block;color:var(--muted);font-weight:600;font-size
 .ap-score.good{border-color:var(--good);color:var(--good)}
 .ap-score.meh{border-color:var(--meh);color:var(--meh)}
 .ap-na{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#16130a;background:#c9c2ae;border-radius:999px;padding:4px 10px;flex:none}
+ol.allparks li.ap-state{font-size:12.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:10px 2px 0}
+ol.allparks li.ap-state:first-child{padding-top:0}
+ol.allparks li.ap-more-li{padding:0 2px 2px}
+ol.allparks button.ap-more{width:auto;display:inline-flex;padding:4px 13px;font-size:12.5px;font-weight:800;letter-spacing:.03em;border-radius:999px;background:transparent;color:var(--gold)}
 ol.board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 ol.board li{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 ol.board .rk{font-weight:900;color:var(--gold);min-width:26px;text-align:right;font-size:17px}
@@ -567,6 +571,9 @@ var PARKS=[
 {slug:"zion",name:"Zion",state:"Utah",lat:37.3,lng:-113.05}
 ];
 var bySlug={};PARKS.forEach(function(p){bySlug[p.slug]=p;});
+/* Multi-state parks list every state ("Wyoming · Montana · Idaho"); the first
+   one is the primary state — used for grouping and state search. */
+function primaryState(p){return p.state.split("·")[0].trim();}
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function shortName(n){if(!n)return "Someone";var p=String(n).trim().split(/\s+/);if(p.length<2)return p[0]||"Someone";return p[0]+" "+p[p.length-1].charAt(0).toUpperCase()+".";}
@@ -709,7 +716,7 @@ function renderSearchResults(){
  var box=$("np-search-results");
  if(!q){box.hidden=true;box.innerHTML="";return;}
  var hits=PARKS.filter(function(p){
-  return p.name.toLowerCase().indexOf(q)>=0||p.state.toLowerCase().indexOf(q)>=0;
+  return p.name.toLowerCase().indexOf(q)>=0||primaryState(p).toLowerCase().indexOf(q)>=0;
  });
  box.hidden=false;
  box.innerHTML=hits.length?hits.map(function(p){
@@ -727,20 +734,42 @@ $("np-search-results").addEventListener("click",function(e){
 $("np-search").addEventListener("input",renderSearchResults);
 
 /* ---------- render: all-parks list (text only; row tap = same entry as a map tap) ---------- */
+var expandedStates=new Set(); /* state groups the user has expanded; survives re-renders */
+var AP_COLLAPSED=5; /* parks shown per state group before the More button */
 function renderAllParks(){
- var list=PARKS.slice().sort(function(a,b){return a.name.localeCompare(b.name);});
- $("np-allparks").innerHTML=list.map(function(p){
-  var i=selIndex(p.slug),extra="";
-  if(i>=0){
-   var e=selected[i];
-   if(e.sentiment==="na")extra='<span class="ap-na">Visited</span>';
-   else extra='<span class="ap-score '+e.sentiment+'">'+parkScore(e)+' · '+e.sentiment+'</span>';
+ var groups={};
+ PARKS.forEach(function(p){var s=primaryState(p);(groups[s]=groups[s]||[]).push(p);});
+ var states=Object.keys(groups).sort(function(a,b){return a.localeCompare(b);});
+ $("np-allparks").innerHTML=states.map(function(s){
+  var list=groups[s].slice().sort(function(a,b){return a.name.localeCompare(b.name);});
+  var head='<li class="ap-state">'+esc(s)+' ('+list.length+')</li>';
+  var expanded=expandedStates.has(s);
+  var shown=expanded?list:list.slice(0,AP_COLLAPSED);
+  var html=head+shown.map(function(p){
+   var i=selIndex(p.slug),extra="";
+   if(i>=0){
+    var e=selected[i];
+    if(e.sentiment==="na")extra='<span class="ap-na">Visited</span>';
+    else extra='<span class="ap-score '+e.sentiment+'">'+parkScore(e)+' · '+e.sentiment+'</span>';
+   }
+   return '<li><button type="button" data-rank="'+p.slug+'"'+(pending?" disabled":"")+'>'
+    +'<span class="nm">'+esc(p.name)+'<small>'+esc(p.state)+'</small></span>'+extra+'</button></li>';
+  }).join("");
+  if(list.length>AP_COLLAPSED){
+   html+='<li class="ap-more-li"><button type="button" class="ap-more" data-more="'+esc(s)+'">'
+    +(expanded?"Less ▴":"More ▾")+'</button></li>';
   }
-  return '<li><button type="button" data-rank="'+p.slug+'"'+(pending?" disabled":"")+'>'
-   +'<span class="nm">'+esc(p.name)+'<small>'+esc(p.state)+'</small></span>'+extra+'</button></li>';
+  return html;
  }).join("");
 }
 $("np-allparks").addEventListener("click",function(e){
+ var m=e.target.closest("[data-more]");
+ if(m){
+  var s=m.dataset.more;
+  if(expandedStates.has(s))expandedStates.delete(s);else expandedStates.add(s);
+  renderAllParks();
+  return;
+ }
  var b=e.target.closest("[data-rank]");if(!b)return;
  parkTap(b.dataset.rank);
 });
