@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>National Parks - Zach Karol</title>
-<meta name="description" content="My goal is to visit every U.S. national park. This map is a living record of the parks I’ve explored — and a place to rank all 63 yourself.">
+<meta name="description" content="My goal is to visit every U.S. national park. This map is a living record of the parks I’ve explored — and a place to rank all 65 yourself.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
 :root{--bg:#0a0a1c;--panel:#16162e;--panel2:#1d1d38;--text:#f6f2e7;--muted:#a8a3b8;--gold:#f2b705;--line:#28284c;--amazing:#2fbf5a;--good:#a6dba0;--meh:#e8845f;--na:#c9c2ae}
@@ -28,7 +28,7 @@ nav.tabs button[aria-pressed="true"]{background:var(--gold);color:#16130a;border
 h3.sect{margin:24px 0 10px;font-size:17px}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 /* Everyone mode: hide Yours-only ranking controls (CSS only — hidden-state logic in Yours is untouched) */
-#np-view-rank.mode-everyone #np-authrow,#np-view-rank.mode-everyone #np-countline,#np-view-rank.mode-everyone #np-search,#np-view-rank.mode-everyone #np-search-results,#np-view-rank.mode-everyone #np-list-head,#np-view-rank.mode-everyone #np-list,#np-view-rank.mode-everyone #np-list-more-wrap,#np-view-rank.mode-everyone #np-na-wrap,#np-view-rank.mode-everyone #np-yours-btnrow,#np-view-rank.mode-everyone #np-savebar,#np-view-rank.mode-everyone #np-allparks-head,#np-view-rank.mode-everyone #np-allparks{display:none!important}
+#np-view-rank.mode-everyone #np-list-head,#np-view-rank.mode-everyone #np-list,#np-view-rank.mode-everyone #np-list-more-wrap,#np-view-rank.mode-everyone #np-na-wrap,#np-view-rank.mode-everyone #np-yours-btnrow,#np-view-rank.mode-everyone #np-savebar,#np-view-rank.mode-everyone #np-allparks-head,#np-view-rank.mode-everyone #np-allparks{display:none!important}
 .primary{background:var(--gold);color:#16130a;border:0;border-radius:999px;padding:11px 20px;font-weight:800}
 .ghost{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:700}
 .countline{font-size:15px;color:var(--muted);margin:2px 0 12px}
@@ -71,6 +71,9 @@ input.search::placeholder{color:var(--muted)}
 .modetoggle{display:flex;gap:8px;margin:12px 0}
 .modetoggle button{flex:1;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:9px;font-weight:800}
 .modetoggle button[aria-pressed="true"]{background:var(--gold);color:#16130a;border-color:var(--gold)}
+.modetoggle.np-map-mode{position:absolute;top:88px;left:10px;z-index:1000;margin:0;padding:3px;gap:2px;background:rgba(16,16,36,.88);border:1px solid var(--line);border-radius:999px}
+.modetoggle.np-map-mode button{flex:none;background:transparent;border-color:transparent;padding:6px 13px;font-size:13px;touch-action:manipulation;cursor:pointer}
+.modetoggle.np-map-mode button[aria-pressed="true"]{background:var(--gold);color:#16130a;border-color:transparent}
 .rank-map{height:480px;border-radius:16px;border:1px solid var(--line);overflow:hidden;background:#101024;z-index:0}
 .np-map-fs-btn{position:absolute;top:10px;right:10px;z-index:1000;background:rgba(16,16,36,.88);color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;touch-action:manipulation}
 #np-map.map-expanded{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;border-radius:0;border:0;z-index:2000}
@@ -136,8 +139,9 @@ ol.board li{display:flex;align-items:center;gap:12px;background:var(--panel);bor
 ol.board .rk{font-weight:900;color:var(--gold);min-width:26px;text-align:right;font-size:17px}
 ol.board .nm{font-weight:800;flex:1;line-height:1.2}
 ol.board .nm small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
-ol.board .votes{color:var(--muted);font-size:13.5px;text-align:right}
-ol.board .votes b{color:var(--text);font-size:15px}
+ol.board .bmeta{display:flex;align-items:center;gap:8px}
+ol.board .brank{color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
+ol.board .scorepill{background:var(--gold);color:#16130a;font-weight:900;font-size:14.5px;border-radius:999px;padding:4px 11px;min-width:36px;text-align:center}
 dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:min(94vw,480px);width:480px}
 dialog::backdrop{background:rgba(4,4,14,.78)}
 dialog h2{margin:0 0 10px;font-size:20px}
@@ -168,8 +172,8 @@ pre.sharetext{white-space:pre-wrap;background:var(--panel2);border:1px solid var
     <div class="parks-intro">
   <h2>My goal is to visit every U.S. national park.</h2>
   <p>This map is a living record of the parks I’ve explored. Select a marker to see the park and jump to my photographs and notes.</p>
-  <div class="parks-progress" aria-label="20 of 63 U.S. national parks visited">
-    <strong>20</strong><span>of 63 parks visited</span>
+  <div class="parks-progress" aria-label="20 of 65 U.S. national parks visited">
+    <strong>20</strong><span>of 65 parks visited</span>
     <div class="parks-progress__track"><span style="width: 31.7%"></span></div>
   </div>
 </div>
@@ -396,20 +400,20 @@ pre.sharetext{white-space:pre-wrap;background:var(--panel2);border:1px solid var
  </section>
  <section id="np-view-rank" hidden>
   <h2 style="margin:18px 0 2px;font-size:24px">Rank the Parks</h2>
-  <p class="sub">Rank the parks you&rsquo;ve visited, Beli-style: tap a park on the map, bucket it, win the head-to-heads, stack your list &mdash; and see how everyone ranks all 63 US national parks.</p>
+  <p class="sub">Tap a park on the map, bucket it, win the head-to-heads.</p>
   <div class="authrow" id="np-authrow">
    <button class="signin" id="np-signin" type="button">Sign in with Google</button>
    <span class="authname" id="np-user">Sign in to save your ranking.</span>
    <button class="ghost" id="np-signout" type="button" hidden>Sign out</button>
   </div>
-  <p class="countline" id="np-countline"><b id="np-count">0</b> / 63 parks visited</p>
+  <p class="countline" id="np-countline"><b id="np-count">0</b> / 65 parks visited</p>
   <input class="search" id="np-search" type="search" placeholder="Search parks to rank…" autocomplete="off">
   <div class="sresults" id="np-search-results" hidden></div>
-  <div class="modetoggle" role="group" aria-label="Map mode">
+  <div class="modetoggle" id="np-modetoggle" role="group" aria-label="Map mode">
    <button type="button" id="np-mode-yours" aria-pressed="true">Yours</button>
    <button type="button" id="np-mode-everyone" aria-pressed="false">Everyone</button>
   </div>
-  <div id="np-map" class="rank-map" aria-label="Map of all 63 U.S. national parks — tap a park to rank it"></div>
+  <div id="np-map" class="rank-map" aria-label="Map of all 65 U.S. national parks — tap a park to rank it"></div>
   <div class="legend"><span>Least liked</span><span class="grad"></span><span>Most liked</span><span class="sw" style="background:#55556e"></span>Not ranked<span class="sw" style="background:#c9c2ae"></span>Visited, not ranked</div>
   <p class="park-info" id="np-park-info">Tap a park on the map to rank it. Alaska, Hawaii and the territory parks are on the map too — zoom out, or use the search box.</p>
   <section class="flow" id="np-flow" hidden></section>
@@ -542,6 +546,7 @@ var PARKS=[
 {slug:"capitol-reef",name:"Capitol Reef",state:"Utah",lat:38.2,lng:-111.17},
 {slug:"carlsbad-caverns",name:"Carlsbad Caverns",state:"New Mexico",lat:32.17,lng:-104.44},
 {slug:"channel-islands",name:"Channel Islands",state:"California",lat:34.01,lng:-119.42},
+{slug:"chiricahua",name:"Chiricahua",state:"Arizona",lat:32.01,lng:-109.36},
 {slug:"congaree",name:"Congaree",state:"South Carolina",lat:33.78,lng:-80.78},
 {slug:"crater-lake",name:"Crater Lake",state:"Oregon",lat:42.87,lng:-122.17},
 {slug:"cuyahoga-valley",name:"Cuyahoga Valley",state:"Ohio",lat:41.24,lng:-81.55},
@@ -576,6 +581,7 @@ var PARKS=[
 {slug:"mount-rainier",name:"Mount Rainier",state:"Washington",lat:46.85,lng:-121.76},
 {slug:"new-river-gorge",name:"New River Gorge",state:"West Virginia",lat:38.07,lng:-81.08},
 {slug:"north-cascades",name:"North Cascades",state:"Washington",lat:48.77,lng:-121.21},
+{slug:"ocmulgee-mounds",name:"Ocmulgee Mounds",state:"Georgia",lat:32.84,lng:-83.61},
 {slug:"olympic",name:"Olympic",state:"Washington",lat:47.97,lng:-123.5},
 {slug:"petrified-forest",name:"Petrified Forest",state:"Arizona",lat:35.08,lng:-109.79},
 {slug:"pinnacles",name:"Pinnacles",state:"California",lat:36.49,lng:-121.18},
@@ -736,11 +742,17 @@ function initRankMap(){
  L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{
   maxZoom:17,attribution:"&copy; OpenStreetMap contributors, SRTM | style: &copy; OpenTopoMap (CC-BY-SA)"
  }).addTo(rankMap);
+ var mapCont=(typeof rankMap.getContainer==="function")?rankMap.getContainer():$("np-map");
+ var modeTgl=$("np-modetoggle");
+ if(modeTgl&&mapCont&&typeof mapCont.appendChild==="function"){
+  modeTgl.classList.add("np-map-mode");
+  mapCont.appendChild(modeTgl);
+  if(window.L&&L.DomEvent){L.DomEvent.disableClickPropagation(modeTgl);L.DomEvent.disableScrollPropagation(modeTgl);}
+ }
  mapFsBtn=document.createElement("button");
  mapFsBtn.type="button";mapFsBtn.className="np-map-fs-btn";mapFsBtn.textContent="⤢ Fullscreen";
  mapFsBtn.setAttribute("aria-label","Open fullscreen map");
  mapFsBtn.addEventListener("click",function(e){if(e&&e.stopPropagation)e.stopPropagation();toggleMapFs();});
- var mapCont=(typeof rankMap.getContainer==="function")?rankMap.getContainer():$("np-map");
  if(mapCont&&typeof mapCont.appendChild==="function")mapCont.appendChild(mapFsBtn);
  if(window.L&&L.DomEvent)L.DomEvent.disableClickPropagation(mapFsBtn);
  syncMapFsBtn();
@@ -799,6 +811,7 @@ function pickPark(slug){
 }
 function setMapMode(m){
  mapMode=m;
+ try{localStorage.setItem("np-mapmode",m);}catch(e){}
  $("np-view-rank").classList.toggle("mode-everyone",m==="everyone");
  $("np-mode-yours").setAttribute("aria-pressed",String(m==="yours"));
  $("np-mode-everyone").setAttribute("aria-pressed",String(m==="everyone"));
@@ -1022,6 +1035,7 @@ document.addEventListener("click",function(e){
 
 /* ---------- tabs ---------- */
 function setView(v){
+ try{localStorage.setItem("np-view",v);}catch(e){}
  $("np-view-zach").hidden=v!=="zach";
  $("np-view-rank").hidden=v!=="rank";
  $("np-tab-zach").setAttribute("aria-pressed",String(v==="zach"));
@@ -1033,6 +1047,19 @@ function setView(v){
 }
 $("np-tab-zach").addEventListener("click",function(){setView("zach");});
 $("np-tab-rank").addEventListener("click",function(){setView("rank");});
+/* Sign-in is a full-page OAuth redirect, so the page reloads on return and
+   would otherwise reset to Tab 1. The sign-in handler sets np-auth-return
+   right before redirecting; if it's present on load, restore the tab (and
+   Yours/Everyone mode) the user left from. Fresh visits keep Tab 1. */
+try{
+ if(localStorage.getItem("np-auth-return")){
+  localStorage.removeItem("np-auth-return");
+  if(localStorage.getItem("np-view")==="rank"){
+   setView("rank");
+   if(localStorage.getItem("np-mapmode")==="everyone")setMapMode("everyone");
+  }
+ }
+}catch(e){}
 
 /* ---------- everyone board ---------- */
 function renderBoardRows(rows){
@@ -1051,9 +1078,10 @@ function renderBoardList(){
  var shown=boardExpanded?boardRows:boardRows.slice(0,BOARD_COLLAPSED);
  $("np-board").innerHTML=boardRows.length?shown.map(function(d,i){
   var p=bySlug[d.slug];
-  return '<li><span class="rk">'+(i+1)+'</span>'
+  return '<li><span class="rk">#'+(i+1)+'</span>'
   +'<span class="nm">'+esc(p.name)+'<small>'+esc(p.state)+'</small></span>'
-  +'<span class="votes"><b>'+fmt(d.score)+'</b><br>'+d.rankers+(d.rankers===1?" ranker":" rankers")+'</span></li>';
+  +'<span class="bmeta">'+(d.rankers>1?'<span class="brank">'+d.rankers+' rankers</span>':"")
+  +'<span class="scorepill">'+fmt(d.score)+'</span></span></li>';
  }).join(""):'<li style="padding:14px">No rankings yet — be the first to rank a park.</li>';
  $("np-board-more-wrap").hidden=boardRows.length<=BOARD_COLLAPSED;
  $("np-board-more").textContent=boardExpanded?"Less ▴":"More ▾";
@@ -1120,7 +1148,9 @@ if(window.supabase){
 $("np-signin").addEventListener("click",async function(){
  if(!client){status("Sign-in unavailable — check connection.");return;}
  if(location.protocol!=="https:"&&location.protocol!=="http:"){status("Sign-in needs the live site.");return;}
- saveDraft();status("Opening Google…");
+ saveDraft();
+ try{localStorage.setItem("np-view",$("np-view-rank").hidden?"zach":"rank");localStorage.setItem("np-auth-return","1");}catch(e){}
+ status("Opening Google…");
  var r=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
  if(r.error)status(r.error.message);
 });
@@ -1207,6 +1237,7 @@ var PARK_ART={
 "capitol-reef":{p:["#eadfc0","#d99a63","#b4663a","#6b3a22","#f3ead2"],a:"dome",s:578,sun:[0.84,0.14,30]},
 "carlsbad-caverns":{p:["#e6cf9f","#c99a5f","#a06a38","#4a2f1a","#2a1a10"],a:"caveBats",s:631,sun:[0.18,0.13,32]},
 "channel-islands":{p:["#c3dde8","#7fb0c4","#3f7f9c","#274b5c","#f2c14e"],a:"seaArch",s:684,sun:[0.5,0.2,36]},
+"chiricahua":{p:["#f2e6c8","#d9b98c","#b08256","#5f4630","#f6f2e7"],a:"standingRocks",s:3440,sun:[0.16,0.13,30]},
 "congaree":{p:["#cfd8bd","#8aa873","#55703f","#2c4423","#d9c98a"],a:"swampForest",s:737,sun:[0.7,0.11,26]},
 "crater-lake":{p:["#bfd9ea","#7ea6c4","#3f6f9e","#274b66","#2f6fb2"],a:"craterLake",s:790,sun:[0.18,0.13,30]},
 "cuyahoga-valley":{p:["#d3dfc8","#93b183","#5d8150","#2f4a28","#f2f0e4"],a:"falls",s:843,sun:[0.82,0.11,26]},
@@ -1241,6 +1272,7 @@ var PARK_ART={
 "mount-rainier":{p:["#c9dcea","#93b0c9","#5f87a8","#33523a","#e88bb0"],a:"volcanoMeadow",s:2380,sun:[0.16,0.13,28]},
 "new-river-gorge":{p:["#d8e2d2","#9db489","#5f8252","#2c4a2a","#b8c9d4"],a:"bridge",s:2433,sun:[0.82,0.12,27]},
 "north-cascades":{p:["#c9dcea","#8fb2cc","#527a9c","#2a4653","#5fc2b0"],a:"cascades",s:2486,sun:[0.18,0.12,27]},
+"ocmulgee-mounds":{p:["#e6ecd4","#aec79a","#7d9c66","#41602f","#d9c98a"],a:"templeMound",s:3493,sun:[0.8,0.12,28]},
 "olympic":{p:["#d5dee0","#a3b5ba","#6d8a90","#2f4442","#eef0e8"],a:"hurricaneRidge",s:2539,sun:[0.5,0.11,30,"#f2ead8"]},
 "petrified-forest":{p:["#eee0bc","#d9a878","#b07a4a","#6b4226","#8a5a34"],a:"logs",s:2592,sun:[0.84,0.14,30]},
 "pinnacles":{p:["#e8dfc2","#c9b183","#96794c","#54432a","#2e2a23"],a:"pinnacles",s:2645,sun:[0.2,0.13,28]},
@@ -2121,6 +2153,62 @@ pinnacles:function(c,w,h,pal,spec,rnd){
  artRidge(c,w,h,h*0.88,h*0.02,rnd,F);
  artBat(c,w*0.72,h*0.14,26*k,pal[4]);artBat(c,w*0.8,h*0.2,18*k,pal[4]);
 },
+standingRocks:function(c,w,h,pal,spec,rnd){
+ var F=pal[3],k=w/1080,gy=h*0.9,i,sy;
+ /* desert slope the pinnacles rise from */
+ artRidge(c,w,h,h*0.88,h*0.025,rnd,F);
+ /* back row: paler, slimmer columns */
+ var back=[0.1,0.24,0.86,0.95];
+ for(i=0;i<back.length;i++){
+  var bx=w*back[i],bh=h*(0.3+rnd()*0.14),bw=(20+rnd()*10)*k;
+  artPoly(c,[bx-bw,gy,bx-bw*0.6,gy-bh,bx+bw*0.6,gy-bh,bx+bw,gy],pal[1]);
+ }
+ /* front row of rhyolite columns: varied heights, strata bands, pale caps */
+ var cols=[[0.06,0.34,30],[0.17,0.46,38],[0.3,0.38,30],[0.42,0.55,42],[0.55,0.42,32],[0.78,0.5,38],[0.9,0.36,28]];
+ for(i=0;i<cols.length;i++){
+  var x=w*cols[i][0],ht=h*cols[i][1],wd=cols[i][2]*k,col=i%2?pal[2]:F,top=gy-ht;
+  artPoly(c,[x-wd,gy,x-wd*0.58+(rnd()*6-3)*k,top,x+wd*0.58,top,x+wd,gy],col);
+  for(var j=1;j<=3;j++){sy=gy-ht*j/4;artLine(c,[x-wd*(1-j*0.09),sy,x+wd*(1-j*0.09),sy],"rgba(46,42,35,.22)",2.5*k);}
+  if(i%2)artRect(c,x-wd*0.62,top-8*k,wd*1.24,8*k,pal[4]);
+ }
+ /* hero column with a balanced rock on top */
+ var hx=w*0.66,hh=h*0.66,hwd=40*k,htop=gy-hh;
+ artPoly(c,[hx-hwd,gy,hx-hwd*0.55,htop,hx+hwd*0.55,htop,hx+hwd,gy],pal[2]);
+ for(var m=1;m<=4;m++){sy=gy-hh*m/5;artLine(c,[hx-hwd*(1-m*0.07),sy,hx+hwd*(1-m*0.07),sy],"rgba(46,42,35,.22)",2.5*k);}
+ artRect(c,hx-9*k,htop-2*k,18*k,7*k,F);
+ c.fillStyle=F;c.beginPath();c.ellipse(hx,htop-18*k,58*k,23*k,0,0,6.2832);c.fill();
+ /* pines on the slope — Chiricahua is a sky island */
+ artPine(c,w*0.36,gy+6,64*k,F);artPine(c,w*0.97,gy+4,80*k,F);artPine(c,w*0.015,gy+6,72*k,F);
+},
+templeMound:function(c,w,h,pal,spec,rnd){
+ var F=pal[3],k=w/1080,gy=h*0.88,i;
+ /* plateau above the floodplain, river at its foot */
+ artPoly(c,[0,gy,w*0.08,gy-h*0.05,w*0.92,gy-h*0.05,w,gy,w,h,0,h],pal[1]);
+ artRect(c,0,h*0.93,w,h*0.07,"#aebfc0");
+ /* bottomland forest: canopy blobs rooted along the plateau's back edge */
+ var can=[[0.03,0.8,58],[0.12,0.76,70],[0.22,0.8,50],[0.93,0.77,64],[0.99,0.82,48],[0.63,0.79,44]];
+ for(i=0;i<can.length;i++)artDisc(c,w*can[i][0],h*can[i][1],can[i][2]*k,i%2?pal[2]:F);
+ /* Great Temple Mound: broad flat-topped grass mound; only the east
+    slope is shaded, hugging the slope instead of a center triangle */
+ var mx=w*0.38,mb=gy-h*0.05,mt=mb-h*0.33;
+ artPoly(c,[mx-w*0.26,mb,mx-w*0.145,mt,mx+w*0.145,mt,mx+w*0.26,mb],pal[2]);
+ artPoly(c,[mx+w*0.055,mt,mx+w*0.145,mt,mx+w*0.26,mb,mx+w*0.1,mb],F);
+ artRect(c,mx-w*0.145,mt,w*0.29,5*k,pal[1]);
+ /* ramp up the front face, with step ticks */
+ artPoly(c,[mx-w*0.045,mb,mx-w*0.012,mt,mx+w*0.02,mt,mx+w*0.03,mb],pal[4]);
+ var tk=[[-0.036,0.026,0.25],[-0.028,0.02,0.5],[-0.02,0.014,0.75]];
+ for(i=0;i<tk.length;i++){var ry=mb-(mb-mt)*tk[i][2];artLine(c,[mx+w*tk[i][0],ry,mx+w*tk[i][1],ry],"rgba(46,42,35,.3)",2*k);}
+ /* Earth Lodge: low round mound with a dark entrance, right of the
+    temple mound, grounded on the plateau top */
+ var ex=w*0.79,eb=gy-h*0.05;
+ c.fillStyle=F;c.beginPath();c.ellipse(ex,eb,w*0.115,h*0.115,0,Math.PI,0);c.fill();
+ artRect(c,ex-13*k,eb-30*k,26*k,30*k,"#241a10");
+ artPoly(c,[ex-10*k,gy-h*0.008,ex-6*k,eb,ex+6*k,eb,ex+10*k,gy-h*0.008],pal[4]);
+ /* river glints + front canopy corners */
+ artLine(c,[w*0.04,h*0.955,w*0.3,h*0.95],"rgba(255,255,255,.55)",3*k);
+ artLine(c,[w*0.52,h*0.965,w*0.74,h*0.96],"rgba(255,255,255,.45)",3*k);
+ artDisc(c,w*0.02,h*0.98,44*k,F);artDisc(c,w*0.99,h*0.97,50*k,pal[2]);
+},
 redwoods:function(c,w,h,pal,spec,rnd){
  var F=pal[3],k=w/1080,i;
  var xs=[0.1,0.3,0.52,0.74,0.92],ws=[0.045,0.06,0.05,0.065,0.042];
@@ -2285,7 +2373,7 @@ function shareText(){
  var ranked=rankedOnly(selected);
  if(!ranked.length)return "0 parks ranked\nAdd your first park to make your card.";
  var lines=ranked.slice(0,5).map(function(e,i){return (i+1)+". "+bySlug[e.park].name+" ("+parkScore(e)+")";});
- return "My National Parks top 5 — "+selected.length+" of 63 visited\n"+lines.join("\n");
+ return "My National Parks top 5 — "+selected.length+" of 65 visited\n"+lines.join("\n");
 }
 function drawShareCard(){
  var canvas=$("np-card-canvas"),ctx=canvas.getContext("2d");
@@ -2344,7 +2432,7 @@ function drawShareCard(){
  ctx.fillStyle=CREAM;ctx.textAlign="left";
  ctx.font="600 29px "+SERIF;
  try{ctx.letterSpacing="2px";}catch(e){}
- ctx.fillText(nm.toUpperCase()+" · "+selected.length+" OF 63 VISITED",80,H-52);
+ ctx.fillText(nm.toUpperCase()+" · "+selected.length+" OF 65 VISITED",80,H-52);
  ctx.textAlign="right";
  ctx.fillText("ZACHKAROL.COM",W-80,H-52);
  try{ctx.letterSpacing="0px";}catch(e){}
