@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1250" role="img" aria-labelledby="title desc">
+<title id="title">Arches National Park</title><desc id="desc">Geometric illustration of Delicate Arch standing on a sandstone fin above the desert basin.</desc>
+<rect width="1000" height="1250" fill="#f2e5c8"/>
+<rect y="0" width="1000" height="730" fill="#dce6df"/>
+<circle cx="790" cy="190" r="78" fill="#e9b64f"/>
+<path d="M0 650 180 530 330 590 500 480 680 570 850 500 1000 570V900H0Z" fill="#c77b50"/>
+<path d="M0 730 170 650 340 690 500 610 690 700 850 640 1000 700V980H0Z" fill="#a95235"/>
+<path d="M0 880 170 820 310 850 450 790 610 860 770 810 1000 870V1080H0Z" fill="#7c3c2c"/>
+<!-- Delicate Arch: uneven natural sandstone legs and a tapered, asymmetrical crown -->
+<path d="M275 1035
+C300 965 321 885 350 800
+C375 728 415 644 469 596
+C500 568 532 553 563 560
+C607 570 641 620 660 675
+C681 738 694 806 725 856
+L777 939 730 967
+C698 949 672 913 650 871
+C623 819 609 747 589 699
+C576 668 559 647 540 643
+C519 638 496 654 476 681
+C442 728 415 795 390 866
+C365 937 349 1000 338 1054Z" fill="#e5a15c"/>
+<!-- warm lit face -->
+<path d="M350 800C375 728 415 644 469 596 500 568 532 553 563 560 607 570 641 620 660 675L624 692C603 645 576 619 550 617 522 614 498 633 476 662 430 722 400 813 373 893Z" fill="#f0bd79"/>
+<!-- dark opening -->
+<path d="M390 866C415 795 442 728 476 681 496 654 519 638 540 643 559 647 576 668 589 699 609 747 623 819 650 871 672 913 698 949 730 967L686 989C650 957 624 916 603 869 581 820 565 746 548 708 544 699 538 690 532 688 522 685 509 697 500 710 470 750 444 821 422 884 400 949 386 1000 376 1043L338 1054C349 1000 365 937 390 866Z" fill="#7c3c2c"/>
+<!-- foreground slickrock -->
+<path d="M0 1015 170 980 275 1000 338 1054 376 1043 520 1082 700 1050 835 1087 1000 1040V1250H0Z" fill="#d88a51"/>
+<path d="M0 1090 180 1060 338 1090 520 1082 700 1050 835 1087 1000 1060V1250H0Z" fill="#b95e39"/>
+<path d="M0 1175 230 1140 400 1170 590 1130 790 1170 1000 1125V1250H0Z" fill="#8c432f"/>
+<text x="72" y="112" font-family="Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="8" fill="#35463f">UTAH • RED ROCK COUNTRY</text>
+<text x="72" y="1190" font-family="Arial,sans-serif" font-size="68" font-weight="800" letter-spacing="2" fill="#f5e9d1">ARCHES</text>
+<text x="76" y="1230" font-family="Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="6" fill="#f5e9d1">NATIONAL PARK</text>
+</svg>
