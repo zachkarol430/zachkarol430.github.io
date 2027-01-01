@@ -1,32 +1,28 @@
 #!/usr/bin/env node
 /*
  * National Parks illustration audit.
- * Static code cannot see the rendered canvas. This bot therefore checks a
- * park-specific design contract (landmark, composition, distinct renderer,
- * and drawing complexity), then prints a human visual-review brief. It must
- * never report geographic or aesthetic accuracy as machine-verified.
+ * Static code cannot inspect rendered pixels. This bot checks park-specific
+ * design contracts, renderer uniqueness, and drawing complexity, then emits
+ * a human visual-review brief. It never certifies geographic accuracy.
  */
 const fs=require("node:fs");
 const path=require("node:path");
 const html=fs.readFileSync(path.join(__dirname,"index.html"),"utf8");
-const parkBlock=html.match(/var PARK_ART=\\{([\\s\\S]*?)\\n\\};/);
+const parkBlock=html.match(/var PARK_ART=\{([\s\S]*?)\n\};/);
 if(!parkBlock){console.error("Could not find PARK_ART");process.exit(1);}
-const parks=[...parkBlock[1].matchAll(/"([^"]+)":\\{p:\\[[^\\]]*\\],a:"([^"]*)"/g)]
+const parks=[...parkBlock[1].matchAll(/"([^"]+)":\{p:\[[^\]]*\],a:"([^"]*)"/g)]
  .map(([,slug,renderer])=>({slug,renderer:renderer||"_generic"}))
  .filter(p=>p.slug!=="_generic");
 const renderers=new Map();
-for(const m of html.matchAll(/(?:ART_DRAW\\.)?([\\w]+):function\\([^)]*\\)\\{([\\s\\S]*?)\\n\\},/g))renderers.set(m[1],m[2]);
-for(const m of html.matchAll(/ART_DRAW\\.([\\w]+)\\s*=\\s*function\\([^)]*\\)\\{([\\s\\S]*?)\\n\\};/g))renderers.set(m[1],m[2]);
-
-/* The cues are explicit design requirements, not magic words that prove an image. */
+for(const m of html.matchAll(/(?:ART_DRAW\.)?([\w]+):function\([^)]*\)\{([\s\S]*?)\n\},/g))renderers.set(m[1],m[2]);
+for(const m of html.matchAll(/ART_DRAW\.([\w]+)\s*=\s*function\([^)]*\)\{([\s\S]*?)\n\};/g))renderers.set(m[1],m[2]);
 const contracts={
  arches:{renderer:"vintageArches",landmark:"Delicate Arch",must:["freestanding","opening","sandstone"],avoid:["generic archway","slot canyon"]},
  yosemite:{renderer:"vintageYosemite",landmark:"El Capitan",must:["sheer","vertical","granite"],avoid:["rounded dome as main subject","generic mountain peak"]},
  yellowstone:{renderer:"vintageYellowstone",landmark:"Old Faithful",must:["geyser","water jet","steam"],avoid:["generic mountain peak","volcano cone"]},
  zion:{renderer:"geoZion",landmark:"Great White Throne",must:["tree line"],avoid:["generic arch","slot canyon"]}
 };
-const findings=[];
-const seen=new Map();
+const findings=[],seen=new Map();
 for(const p of parks){
  const body=renderers.get(p.renderer)||"";
  if(!body)findings.push({level:"HIGH",park:p.slug,why:"renderer not found or empty"});
@@ -38,10 +34,10 @@ for(const p of parks){
   if(!body.toLowerCase().includes(c.landmark.toLowerCase()))findings.push({level:"HIGH",park:p.slug,why:"missing landmark declaration: "+c.landmark});
   for(const cue of c.must)if(!body.toLowerCase().includes(cue.toLowerCase()))findings.push({level:"HIGH",park:p.slug,why:"missing design cue: "+cue});
  }
- const count=(body.match(/\\b(?:artPoly|artRidge|artLine|artDisc|artRect|artPine|artPalm|artPlume|artSaguaro|beginPath|arc|ellipse|fillRect|quadraticCurveTo|bezierCurveTo)\\s*\\(/g)||[]).length;
+ const count=(body.match(/\b(?:artPoly|artRidge|artLine|artDisc|artRect|artPine|artPalm|artPlume|artSaguaro|beginPath|arc|ellipse|fillRect|quadraticCurveTo|bezierCurveTo)\s*\(/g)||[]).length;
  if(p.renderer==="_generic"||count<6)findings.push({level:"MEDIUM",park:p.slug,why:"too generic/thin: "+count+" drawing operations"});
 }
-for(const [renderer,slugs] of seen)if(slugs.length>1)for(const slug of slugs)if(contracts[slug])findings.push({level:"HIGH",park:slug,why:"signature scene renderer shared with "+slugs.filter(x=>x!==slug).join(", ")});
+for(const [renderer,slugs] of seen)if(slugs.length>1)for(const slug of slugs)if(contracts[slug])findings.push({level:"HIGH",park:slug,why:"signature renderer shared with "+slugs.filter(x=>x!==slug).join(", ")});
 const report=[
  "# National Park Art Audit","",
  "Scanned "+parks.length+" parks and "+renderers.size+" renderers.","",
