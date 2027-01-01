@@ -1227,7 +1227,7 @@ function artSaguaro(c,x,gy,s,f){
 var PARK_ART={
 "acadia":{p:["#b9cbd6","#7d99ac","#46606e","#26343c","#e8b34b"],a:"geoAcadia",s:101,sun:[0.78,0.15,34]},
 "american-samoa":{p:["#a8d3d8","#5e9e8f","#2f7f76","#1e4d3f","#f2c14e"],a:"palmsBay",v:1,s:154,sun:[0.2,0.13,30]},
-"arches":{p:["#f0dfba","#d9905f","#b85c33","#6e3320","#d9a441"],a:"arch",s:207,sun:[0.15,0.14,36]},
+"arches":{p:["#f0dfba","#d9905f","#b85c33","#6e3320","#d9a441"],a:"vintageArches",s:207,sun:[0.15,0.14,36]},
 "badlands":{p:["#dfe4e2","#cbb59a","#a9805e","#5f4630","#b4552d"],a:"badlands",s:260,sun:[0.82,0.12,30]},
 "big-bend":{p:["#eed9ac","#c98d5a","#9c5f36","#54341f","#7fb3b0"],a:"riverCanyon",s:313,sun:[0.85,0.17,34]},
 "biscayne":{p:["#bfe6ea","#79c2c4","#3d9db0","#1d5f5e","#f6e3b4"],a:"lighthouse",v:1,s:366,sun:[0.22,0.14,32]},
@@ -1287,8 +1287,8 @@ var PARK_ART={
 "white-sands":{p:["#cfe2ee","#a9c6da","#e8eef2","#5b7189","#f7fafc"],a:"whiteDunes",s:3122,sun:[0.8,0.12,28]},
 "wind-cave":{p:["#e8dfc0","#c9b183","#93a05e","#556030","#3a2e20"],a:"prairie",s:3175,sun:[0.18,0.14,30]},
 "wrangell-st-elias":{p:["#d3dee8","#9db4c6","#6d90ad","#33506b","#dcebf2"],a:"icefield",s:3228,sun:[0.82,0.11,26]},
-"yellowstone":{p:["#d9e4e8","#a8b8a4","#7d9c78","#3c5a2a","#f6f2e7"],a:"geyser",s:3281,sun:[0.82,0.12,28]},
-"yosemite":{p:["#ccd9e8","#93a9c4","#5f7d99","#2f4a34","#f2f0e4"],a:"domeFalls",s:3334,sun:[0.16,0.13,28]},
+"yellowstone":{p:["#d9e4e8","#a8b8a4","#7d9c78","#3c5a2a","#f6f2e7"],a:"vintageYellowstone",s:3281,sun:[0.82,0.12,28]},
+"yosemite":{p:["#ccd9e8","#93a9c4","#5f7d99","#2f4a34","#f2f0e4"],a:"vintageYosemite",s:3334,sun:[0.16,0.13,28]},
 "zion":{p:["#f0dfba","#dda06a","#b85c33","#63331c","#86b8a6"],a:"geoZion",s:3387,sun:[0.84,0.13,30]},
 "_generic":{p:["#dfe7ea","#a8bfd0","#6d90ad","#33506b","#d9a441"],a:"",s:7,sun:[0.78,0.15,34]}
 };
@@ -2349,6 +2349,78 @@ ART_DRAW.geoZion=function(c,w,h,p){
  }
  artLine(c,[w*.04,h*.13,w*.2,h*.12,w*.34,h*.14],"rgba(235,229,222,.55)",3*k);
  artLine(c,[w*.68,h*.16,w*.82,h*.14,w*.96,h*.16],"rgba(235,229,222,.5)",3*k);
+};
+
+
+/* Park-specific poster scenes: drawn from real landmark silhouettes, not a
+   reusable mountain template. Historic references: WML Yosemite (El Capitan),
+   WML Yellowstone (Old Faithful), and modern topographic/photo references
+   for Arches (Delicate Arch; no WML Arches poster is documented). */
+ART_DRAW.vintageArches=function(c,w,h,p){
+ var k=w/1080,F=p[3],rock=p[2],sand=p[1];
+ /* Delicate Arch: freestanding, broad-legged Entrada sandstone span.
+    The opening is sky; the arch is a continuous, uneven stone ribbon. */
+ artPoly(c,[0,h*.73,w*.16,h*.65,w*.32,h*.68,w*.48,h*.61,w*.67,h*.67,w*.84,h*.62,w,h*.69,w,h,0,h],sand);
+ artPoly(c,[w*.08,h*.84,w*.25,h*.79,w*.39,h*.82,w*.55,h*.77,w*.74,h*.82,w,h*.78,w,h,0,h],F);
+ /* distant La Sal Mountains: low, broken snowline, subordinate to the arch */
+ artPoly(c,[0,h*.48,w*.13,h*.43,w*.21,h*.46,w*.31,h*.38,w*.39,h*.44,w*.49,h*.4,w*.59,h*.47,w*.7,h*.42,w*.82,h*.46,w*.91,h*.4,w,h*.45,w,h*.61,w*.78,h*.59,w*.56,h*.57,w*.34,h*.6,w*.16,h*.58,0,h*.62],p[4]);
+ artPoly(c,[w*.21,h*.46,w*.31,h*.38,w*.39,h*.44,w*.33,h*.42,w*.31,h*.405,w*.28,h*.43], "#f7f0dc");
+ /* Delicate Arch's left pier rises steeply; crown rounds over; right leg leans inward. */
+ c.beginPath();c.moveTo(w*.29,h*.82);
+ c.bezierCurveTo(w*.32,h*.68,w*.34,h*.52,w*.43,h*.39);
+ c.bezierCurveTo(w*.49,h*.30,w*.56,h*.28,w*.63,h*.32);
+ c.bezierCurveTo(w*.72,h*.36,w*.75,h*.47,w*.74,h*.58);
+ c.bezierCurveTo(w*.735,h*.67,w*.76,h*.75,w*.79,h*.82);
+ c.lineTo(w*.70,h*.83);
+ c.bezierCurveTo(w*.68,h*.72,w*.66,h*.63,w*.67,h*.55);
+ c.bezierCurveTo(w*.68,h*.45,w*.65,h*.40,w*.60,h*.39);
+ c.bezierCurveTo(w*.54,h*.37,w*.49,h*.40,w*.46,h*.47);
+ c.bezierCurveTo(w*.41,h*.57,w*.40,h*.70,w*.39,h*.83);
+ c.closePath();c.fillStyle=rock;c.fill();
+ /* lit inner rim and one broad face plane make the sandstone read as volume */
+ artPoly(c,[w*.31,h*.77,w*.35,h*.55,w*.44,h*.4,w*.49,h*.36,w*.45,h*.47,w*.41,h*.62,w*.38,h*.8],sand);
+ artPoly(c,[w*.62,h*.34,w*.68,h*.39,w*.71,h*.5,w*.70,h*.66,w*.74,h*.79,w*.70,h*.8,w*.65,h*.64,w*.66,h*.5], "#e8b477");
+ /* sparse desert juniper silhouettes; don't obscure the opening */
+ for(var i=0;i<7;i++){var x=w*(.07+i*.13),y=h*(.86+(i%2)*.018);artPine(c,x,y,(35+(i%3)*12)*k,F);}
+};
+ART_DRAW.vintageYosemite=function(c,w,h,p){
+ var k=w/1080,F=p[3],granite=p[2],light=p[4];
+ /* El Capitan, as in the 1939 WML poster: one immense, sheer-sided granite wall.
+    It is a cliff face, not a rounded Half Dome and not a generic mountain peak. */
+ artPoly(c,[0,h*.18,w*.18,h*.16,w*.32,h*.2,w*.45,h*.14,w*.61,h*.19,w*.78,h*.15,w,h*.18,w,h*.78,w*.86,h*.75,w*.7,h*.72,w*.52,h*.76,w*.34,h*.72,w*.16,h*.76,0,h*.73],p[1]);
+ /* sheer vertical wall with slightly irregular rim and a stepped shoulder */
+ artPoly(c,[w*.16,h*.72,w*.17,h*.42,w*.21,h*.31,w*.28,h*.28,w*.34,h*.23,w*.44,h*.25,w*.51,h*.18,w*.63,h*.22,w*.72,h*.29,w*.79,h*.31,w*.83,h*.72],granite);
+ /* sunlit upper face */
+ artPoly(c,[w*.18,h*.7,w*.19,h*.42,w*.24,h*.32,w*.34,h*.27,w*.43,h*.29,w*.5,h*.23,w*.61,h*.27,w*.69,h*.34,w*.65,h*.36,w*.57,h*.31,w*.49,h*.29,w*.42,h*.35,w*.34,h*.33,w*.28,h*.4,w*.26,h*.7],light);
+ /* darker vertical buttress: keeps the cliff massive and vertical */
+ artPoly(c,[w*.58,h*.31,w*.68,h*.34,w*.77,h*.39,w*.8,h*.72,w*.66,h*.72,w*.65,h*.5],F);
+ /* Yosemite Valley floor and conifer fringe */
+ artPoly(c,[0,h*.72,w*.16,h*.69,w*.29,h*.73,w*.43,h*.7,w*.58,h*.74,w*.73,h*.7,w*.87,h*.74,w,h*.7,w,h,0,h],F);
+ for(var i=0;i<15;i++){var x=w*(.025+i*.067),y=h*(.91+(i%3)*.012),hh=(.08+(i%4)*.018)*h;artPoly(c,[x-10*k,y,x-5*k,y-hh*.55,x,y-hh,x+5*k,y-hh*.55,x+12*k,y],F);}
+ /* small granite highlight seams, kept subordinate to the unmistakable cliff */
+ artLine(c,[w*.25,h*.39,w*.27,h*.54,w*.26,h*.67],"rgba(242,240,228,.42)",3*k);
+ artLine(c,[w*.48,h*.34,w*.5,h*.48,w*.49,h*.62],"rgba(242,240,228,.35)",3*k);
+};
+ART_DRAW.vintageYellowstone=function(c,w,h,p){
+ var k=w/1080,F=p[3],stone=p[2],steam="#f7f3e8",gy=h*.83;
+ /* Old Faithful: low sinter cone and a single vertical water/steam column,
+    matching the 1938 C. Don Powell WML/LOC poster subject. */
+ artPoly(c,[0,h*.57,w*.14,h*.53,w*.27,h*.58,w*.42,h*.54,w*.58,h*.59,w*.76,h*.54,w*.9,h*.58,w,h*.55,w,h,0,h],p[1]);
+ /* distant lodgepole pines frame, rather than compete with, the geyser */
+ for(var i=0;i<12;i++){var x=w*(.025+i*.087),base=h*(.81+(i%3)*.025),hh=(.12+(i%4)*.018)*h;artPoly(c,[x-9*k,base,x-5*k,base-hh*.58,x,base-hh,x+5*k,base-hh*.58,x+10*k,base],F);}
+ /* pale travertine/silica mound with a low, irregular crater lip */
+ artPoly(c,[w*.25,gy,w*.31,h*.72,w*.39,h*.68,w*.47,h*.66,w*.55,h*.68,w*.64,h*.72,w*.72,gy],stone);
+ artPoly(c,[w*.38,h*.76,w*.43,h*.7,w*.49,h*.685,w*.55,h*.7,w*.61,h*.76,w*.58,h*.79,w*.42,h*.79], "#e8dfc8");
+ /* water jet: tapered, not a mountain or plume-shaped cloud */
+ artPoly(c,[w*.475,h*.69,w*.485,h*.48,w*.49,h*.31,w*.5,h*.2,w*.51,h*.31,w*.515,h*.48,w*.525,h*.69],steam);
+ /* broken drifting steam lobes above the jet */
+ artPoly(c,[w*.49,h*.34,w*.455,h*.27,w*.46,h*.21,w*.48,h*.17,w*.5,h*.2,w*.52,h*.13,w*.545,h*.2,w*.54,h*.28,w*.51,h*.34],steam);
+ artPoly(c,[w*.47,h*.25,w*.43,h*.22,w*.435,h*.16,w*.46,h*.12,w*.48,h*.16], "rgba(247,243,232,.72)");
+ artPoly(c,[w*.53,h*.23,w*.55,h*.17,w*.57,h*.15,w*.575,h*.21,w*.55,h*.27], "rgba(247,243,232,.72)");
+ /* shallow thermal basin foreground, with restrained bands of mineral color */
+ artPoly(c,[0,h*.84,w*.18,h*.81,w*.32,h*.84,w*.48,h*.82,w*.65,h*.85,w*.82,h*.81,w,h*.84,w,h,0,h],stone);
+ artLine(c,[w*.08,h*.9,w*.27,h*.88,w*.43,h*.9], "#d7b86f",4*k);
+ artLine(c,[w*.61,h*.91,w*.77,h*.88,w*.94,h*.9], "#d7b86f",4*k);
 };
 
 function drawParkArt(c,slug,w,h){
