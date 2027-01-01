@@ -14,10 +14,8 @@ const parks=[...parkBlock[1].matchAll(/"([^"]+)":\{p:\[[^\]]*\],a:"([^"]*)"/g)]
  .map(([,slug,renderer])=>({slug,renderer:renderer||"_generic"}))
  .filter(p=>p.slug!=="_generic");
 const renderers=new Map();
-// Object-literal methods are simple to capture with a bounded regex.
-for(const m of html.matchAll(/([\w]+):function\([^)]*\)\{([\s\\S]*?)\n\},/g))renderers.set(m[1],m[2]);
-// Assignment renderers are parsed with brace balancing so nested loops/blocks
-// cannot cause a landmark renderer to disappear from the audit.
+for(const m of html.matchAll(/([\w]+):function\([^)]*\)\{([\s\S]*?)\n\},/g))renderers.set(m[1],m[2]);
+// Brace balancing captures assignment renderers even when they contain nested loops.
 const assignment=/ART_DRAW\.([\w]+)\s*=\s*function\s*\([^)]*\)\s*\{/g;
 for(const m of html.matchAll(assignment)){
  const name=m[1],open=m.index+m[0].lastIndexOf("{");
