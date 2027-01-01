@@ -1,1 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1120" role="img"><title>Bryce Canyon: Orange hoodoo amphitheater</title><desc>Original geometric screenprint-style landscape illustration of Orange hoodoo amphitheater.</desc><rect width="900" height="1120" fill="#f2ead8"/><rect x="34" y="34" width="832" height="1052" fill="#dce7ed" stroke="#263b3b" stroke-width="5"/><circle cx="764" cy="163" r="62" fill="#e7c57e"/><path d="M34 570 Q220 452 420 570 Q660 438 866 540 L866 850 L34 850Z" fill="#91aabd" opacity=".45"/><g fill="#405c73"><path d="M160 850 L190 430 L230 390 L250 230 L290 210 L330 260 L310 440 L340 850Z"/><path d="M380 850 L405 340 L440 300 L465 150 L505 130 L545 190 L520 350 L550 850Z"/><path d="M610 850 L635 430 L670 390 L695 250 L735 220 L775 280 L750 450 L780 850Z"/></g><g fill="#e7c57e"><path d="M190 260 L290 210 L330 260 L300 285Z M410 190 L505 130 L545 190 L515 210Z"/></g><path d="M34 790 Q210 730 430 790 T866 775 L866 1086 L34 1086Z" fill="#405c73" opacity=".22"/><path d="M70 880 H830" stroke="#f2ead8" stroke-width="3" opacity=".8"/><text x="76" y="935" fill="#f2ead8" font-family="Georgia,serif" font-size="21" letter-spacing="5">NATIONAL PARKS • USA</text><text x="76" y="1000" fill="#f2ead8" font-family="Georgia,serif" font-size="52" font-weight="bold">BRYCE CANYON</text><text x="78" y="1045" fill="#f2ead8" font-family="Arial,sans-serif" font-size="19">Orange hoodoo amphitheater</text><rect x="50" y="50" width="800" height="1020" fill="none" stroke="#f2ead8" stroke-width="2" opacity=".55"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1120" role="img" aria-labelledby="title desc">
+<title id="title">Bryce Canyon — Hoodoo amphitheater</title>
+<desc id="desc">Geometric six-ink screenprint of Bryce Canyon's pink, cream, orange and rust Claron Formation hoodoos, with the Paunsaugunt Plateau rim and distant forested high country.</desc>
+<rect width="900" height="1120" fill="#f3e6c8"/>
+<rect x="34" y="34" width="832" height="1052" fill="#f3e6c8" stroke="#302d2a" stroke-width="5"/>
+<!-- warm high-desert sky -->
+<path d="M39 39H861V410Q650 365 450 405T39 390Z" fill="#e9b98e"/>
+<circle cx="720" cy="170" r="62" fill="#f3d58a"/>
+<!-- distant Paunsaugunt Plateau and ponderosa country -->
+<path d="M39 365L155 310 245 337 340 286 425 326 520 275 630 320 735 270 861 325V535H39Z" fill="#9b7660"/>
+<path d="M39 405L170 370 285 390 390 350 500 385 620 340 740 380 861 350V570H39Z" fill="#53634c"/>
+<!-- amphitheater rim, pale limestone band -->
+<path d="M39 480Q180 425 310 460T580 450T861 455V665H39Z" fill="#e9c99a"/>
+<!-- stepped eroded fins and hoodoo forest; all warm Claron tones -->
+<path d="M39 590L98 530 122 570 148 480 174 518 198 450 225 510 248 470 275 545 302 485 328 530 354 455 383 515 410 470 438 535 464 480 493 540 522 470 550 525 578 465 607 530 634 475 662 535 690 475 720 530 750 470 780 530 810 490 861 555V870H39Z" fill="#c96f4d"/>
+<path d="M39 650L88 600 112 635 144 550 168 595 197 530 220 600 248 550 275 625 303 560 328 625 355 535 381 610 410 550 438 625 465 555 492 630 520 550 550 620 578 550 607 630 635 565 662 640 690 565 720 635 750 555 780 630 810 580 861 640V890H39Z" fill="#df9569"/>
+<!-- distinct narrow pillars, caps, and shadow bands -->
+<g fill="#b9543f">
+<path d="M130 840L140 560 158 535 178 560 190 840Z"/>
+<path d="M250 840L265 610 283 575 303 610 315 840Z"/>
+<path d="M365 840L378 550 399 515 420 550 433 840Z"/>
+<path d="M490 840L505 620 524 580 545 620 557 840Z"/>
+<path d="M620 840L634 570 654 535 675 570 688 840Z"/>
+<path d="M755 840L770 630 790 590 810 630 823 840Z"/>
+</g>
+<g fill="#f3e6c8">
+<path d="M130 570L140 535 158 520 178 545 190 570 173 558 158 548 145 558Z"/>
+<path d="M250 620L265 580 283 560 303 590 315 620 296 605 281 590 266 608Z"/>
+<path d="M365 560L378 520 399 500 420 530 433 560 412 545 397 530 382 548Z"/>
+<path d="M490 630L505 590 524 565 545 600 557 630 538 614 522 600 507 620Z"/>
+<path d="M620 580L634 540 654 520 675 550 688 580 669 564 653 550 638 568Z"/>
+<path d="M755 640L770 600 790 575 810 610 823 640 804 624 788 610 773 630Z"/>
+</g>
+<!-- lower amphitheater shadow and forested floor -->
+<path d="M39 820Q180 780 300 820T570 810T861 815V890H39Z" fill="#7c493b"/>
+<path d="M39 850Q210 820 390 850T720 840T861 845V910H39Z" fill="#53634c"/>
+<g fill="#344538">
+<path d="M70 860l20-58 20 58zM100 860l17-45 17 45zM820 865l22-65 22 65zM780 865l17-48 17 48z"/>
+</g>
+<!-- restrained screenprint grain-like contour bands -->
+<path d="M50 700Q210 675 350 700T650 700T850 690" fill="none" stroke="#8e4a3d" stroke-width="5"/>
+<path d="M50 750Q220 730 390 750T730 745T850 740" fill="none" stroke="#f3e6c8" stroke-width="4"/>
+<path d="M70 930H830" stroke="#302d2a" stroke-width="3"/>
+<text x="76" y="975" fill="#53634c" font-family="Georgia,serif" font-size="20" letter-spacing="5">UTAH • COLORADO PLATEAU</text>
+<text x="76" y="1030" fill="#302d2a" font-family="Georgia,serif" font-size="53" font-weight="bold" letter-spacing="1">BRYCE CANYON</text>
+<text x="78" y="1060" fill="#7c493b" font-family="Arial,sans-serif" font-size="17" letter-spacing="3">NATIONAL PARK</text>
+<rect x="50" y="50" width="800" height="1020" fill="none" stroke="#302d2a" stroke-width="2"/>
+</svg>
