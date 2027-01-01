@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1250" role="img" aria-labelledby="title desc">
+<title id="title">Grand Canyon National Park</title><desc id="desc">Geometric view down the immense layered Grand Canyon toward the winding Colorado River.</desc>
+<rect width="1000" height="1250" fill="#f0e2c6"/>
+<rect width="1000" height="700" fill="#dce3dc"/>
+<circle cx="790" cy="175" r="75" fill="#e7b14b"/>
+<!-- distant north rim and mesas -->
+<path d="M0 485 130 420 235 450 330 385 470 438 575 390 710 445 830 405 1000 470V790H0Z" fill="#d99b68"/>
+<path d="M0 570 140 500 255 530 365 470 480 520 620 455 750 520 880 470 1000 535V850H0Z" fill="#bb754e"/>
+<!-- enormous foreground canyon walls, layered toward the river -->
+<path d="M0 520 155 560 235 690 310 775 370 900 430 1045 500 1140V1250H0Z" fill="#bd7049"/>
+<path d="M0 660 120 680 205 800 270 900 340 1010 430 1135 500 1190V1250H0Z" fill="#9c5038"/>
+<path d="M1000 515 850 560 765 690 690 785 625 910 565 1045 500 1140V1250H1000Z" fill="#c77c4f"/>
+<path d="M1000 650 880 680 795 800 730 900 660 1010 570 1135 500 1190V1250H1000Z" fill="#a9573a"/>
+<!-- horizontal strata -->
+<path d="M0 755 150 790 230 880 300 965 390 1070 500 1170V1200L385 1110 290 1005 220 920 140 835 0 800Z" fill="#e0a16a"/>
+<path d="M1000 755 850 790 770 880 700 965 610 1070 500 1170V1200L615 1110 710 1005 780 920 860 835 1000 800Z" fill="#e0a16a"/>
+<path d="M0 900 130 920 220 1015 310 1110 430 1200 500 1230V1250H0Z" fill="#773e32"/>
+<path d="M1000 900 870 920 780 1015 690 1110 570 1200 500 1230V1250H1000Z" fill="#773e32"/>
+<!-- Colorado River winding through the bottom -->
+<path d="M445 1250C470 1205 535 1198 548 1168 560 1137 510 1128 488 1104 465 1078 478 1050 520 1032" fill="none" stroke="#5d8d91" stroke-width="34" stroke-linecap="round"/>
+<path d="M445 1250C470 1205 535 1198 548 1168 560 1137 510 1128 488 1104 465 1078 478 1050 520 1032" fill="none" stroke="#a9d0c7" stroke-width="9" stroke-linecap="round"/>
+<text x="72" y="112" font-family="Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="8" fill="#594a40">ARIZONA • COLORADO PLATEAU</text>
+<text x="72" y="1190" font-family="Arial,sans-serif" font-size="68" font-weight="800" letter-spacing="2" fill="#f5e8d0">GRAND CANYON</text>
+<text x="76" y="1230" font-family="Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="6" fill="#f5e8d0">NATIONAL PARK</text>
+</svg>
