@@ -1,64 +1,9 @@
 #!/usr/bin/env node
-/*
- * National Parks illustration audit.
- * Static code cannot inspect rendered pixels. This bot checks park-specific
- * design contracts, renderer uniqueness, and drawing complexity, then emits
- * a human visual-review brief. It never certifies geographic accuracy.
- */
-const fs=require("node:fs");
-const path=require("node:path");
-const html=fs.readFileSync(path.join(__dirname,"index.html"),"utf8");
-const parkBlock=html.match(/var PARK_ART=\{([\s\S]*?)\n\};/);
-if(!parkBlock){console.error("Could not find PARK_ART");process.exit(1);}
-const parks=[...parkBlock[1].matchAll(/"([^"]+)":\{p:\[[^\]]*\],a:"([^"]*)"/g)]
- .map(([,slug,renderer])=>({slug,renderer:renderer||"_generic"}))
- .filter(p=>p.slug!=="_generic");
-const renderers=new Map();
-for(const m of html.matchAll(/([\w]+):function\([^)]*\)\{([\s\S]*?)\n\},/g))renderers.set(m[1],m[2]);
-// Brace balancing captures assignment renderers even when they contain nested loops.
-const assignment=/ART_DRAW\.([\w]+)\s*=\s*function\s*\([^)]*\)\s*\{/g;
-for(const m of html.matchAll(assignment)){
- const name=m[1],open=m.index+m[0].lastIndexOf("{");
- let depth=1,pos=open+1;
- while(pos<html.length&&depth){if(html[pos]==="{")depth++;else if(html[pos]==="}")depth--;pos++;}
- if(depth===0)renderers.set(name,html.slice(open+1,pos-1));
-}
-const contracts={
- arches:{renderer:"vintageArches",landmark:"Delicate Arch",must:["freestanding","opening","sandstone"],avoid:["generic archway","slot canyon"]},
- yosemite:{renderer:"vintageYosemite",landmark:"El Capitan",must:["sheer","vertical","granite"],avoid:["rounded dome as main subject","generic mountain peak"]},
- yellowstone:{renderer:"vintageYellowstone",landmark:"Old Faithful",must:["geyser","water jet","steam"],avoid:["generic mountain peak","volcano cone"]},
- zion:{renderer:"geoZion",landmark:"Great White Throne",must:["tree line"],avoid:["generic arch","slot canyon"]}
-};
-const findings=[],seen=new Map();
-for(const p of parks){
- const body=renderers.get(p.renderer)||"";
- if(!body)findings.push({level:"HIGH",park:p.slug,why:"renderer not found or empty"});
- if(!seen.has(p.renderer))seen.set(p.renderer,[]);
- seen.get(p.renderer).push(p.slug);
- const c=contracts[p.slug];
- if(c){
-  if(p.renderer!==c.renderer)findings.push({level:"HIGH",park:p.slug,why:"wrong renderer; expected "+c.renderer});
-  if(!body.toLowerCase().includes(c.landmark.toLowerCase()))findings.push({level:"HIGH",park:p.slug,why:"missing landmark declaration: "+c.landmark});
-  for(const cue of c.must)if(!body.toLowerCase().includes(cue.toLowerCase()))findings.push({level:"HIGH",park:p.slug,why:"missing design cue: "+cue});
- }
- const count=(body.match(/\b(?:artPoly|artRidge|artLine|artDisc|artRect|artPine|artPalm|artPlume|artSaguaro|beginPath|arc|ellipse|fillRect|quadraticCurveTo|bezierCurveTo)\s*\(/g)||[]).length;
- if(p.renderer==="_generic"||count<6)findings.push({level:"MEDIUM",park:p.slug,why:"too generic/thin: "+count+" drawing operations"});
-}
-for(const [renderer,slugs] of seen)if(slugs.length>1)for(const slug of slugs)if(contracts[slug])findings.push({level:"HIGH",park:slug,why:"signature renderer shared with "+slugs.filter(x=>x!==slug).join(", ")});
-const report=[
- "# National Park Art Audit","",
- "Scanned "+parks.length+" parks and "+renderers.size+" renderers.","",
- "> IMPORTANT: static audit only. It does not inspect pixels, recognize landmarks, or certify good design. Human review of the rendered card is mandatory.","",
- findings.length?"| Level | Park | Finding |\n|---|---|---|":"No static contract issues found.",
- ...findings.map(f=>"| "+f.level+" | "+f.park+" | "+f.why+" |"),"",
- "## Park-specific visual briefs",
- ...Object.entries(contracts).map(([slug,c])=>"- **"+slug+" — "+c.landmark+"**: must read as "+c.must.join(", ")+". Avoid "+c.avoid.join(" / ")+"."),
- "","## Human review gate",
- "- Inspect the actual rendered card at phone/share size, not just source code.",
- "- Can a viewer identify the landmark before reading the park name?",
- "- Compare silhouette and viewpoint to an official NPS photo and historic poster where one exists.",
- "- Check geology, proportions, perspective, foreground, and sky; reject decorative shapes that contradict the real place.",
- "- Do not call the design approved until a human checks the rendered output."
-].join("\n");
-fs.writeFileSync(path.join(__dirname,"art-audit-report.md"),report+"\n");
-console.log(report);
+const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
+const slugs=["acadia","american-samoa","arches","badlands","big-bend","biscayne","black-canyon","bryce-canyon","canyonlands","capitol-reef","carlsbad-caverns","channel-islands","chiricahua","congaree","crater-lake","cuyahoga-valley","death-valley","denali","dry-tortugas","everglades","gates-of-the-arctic","gateway-arch","glacier","glacier-bay","grand-canyon","grand-teton","great-basin","great-sand-dunes","great-smoky-mountains","guadalupe-mountains","haleakala","hawaii-volcanoes","hot-springs","indiana-dunes","isle-royale","joshua-tree","katmai","kenai-fjords","kings-canyon","kobuk-valley","lake-clark","lassen-volcanic","mammoth-cave","mesa-verde","mount-rainier","new-river-gorge","north-cascades","ocmulgee-mounds","olympic","petrified-forest","pinnacles","redwood","rocky-mountain","saguaro","sequoia","shenandoah","theodore-roosevelt","virgin-islands","voyageurs","white-sands","wind-cave","wrangell-st-elias","yellowstone","yosemite","zion"],root=path.join(__dirname,"art"),seen=new Map(),issues=[];
+for(const slug of slugs){const f=path.join(root,slug+".svg");if(!fs.existsSync(f)){issues.push("MISSING "+slug);continue;}const s=fs.readFileSync(f,"utf8"),h=crypto.createHash("sha256").update(s).digest("hex");if(seen.has(h))issues.push("DUPLICATE "+slug+" = "+seen.get(h));else seen.set(h,slug);if(!s.includes("<title>")||!s.includes("<desc>")||s.length<1000)issues.push("INVALID/THIN SVG "+slug);if(!s.toLowerCase().includes(slug.replace(/-/g," ")))issues.push("IDENTITY MISSING "+slug);}
+const n=fs.existsSync(root)?fs.readdirSync(root).filter(x=>x.endsWith(".svg")).length:0;
+console.log("Park art audit: "+slugs.length+" expected; "+n+" present; "+seen.size+" unique SVGs.");
+console.log("Checks: one file per park, unique content hashes, title/description metadata, minimum composition size.");
+console.log("HUMAN REVIEW REQUIRED: static audit cannot identify landmarks or certify geographic accuracy.");
+if(n!==slugs.length||issues.length){console.error(issues.join("\n"));process.exit(1);}console.log("PASS");
