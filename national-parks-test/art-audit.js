@@ -15,10 +15,10 @@ const parks=[...parkBlock[1].matchAll(/"([^"]+)":\{p:\[[^\]]*\],a:"([^"]*)"/g)]
  .filter(p=>p.slug!=="_generic");
 const renderers=new Map();
 // Object-literal methods are simple to capture with a bounded regex.
-for(const m of html.matchAll(/([\\w]+):function\\([^)]*\\)\\{([\\s\\S]*?)\\n\\},/g))renderers.set(m[1],m[2]);
+for(const m of html.matchAll(/([\w]+):function\([^)]*\)\{([\s\\S]*?)\n\},/g))renderers.set(m[1],m[2]);
 // Assignment renderers are parsed with brace balancing so nested loops/blocks
 // cannot cause a landmark renderer to disappear from the audit.
-const assignment=/ART_DRAW\\.([\\w]+)\\s*=\\s*function\\s*\\([^)]*\\)\\s*\\{/g;
+const assignment=/ART_DRAW\.([\w]+)\s*=\s*function\s*\([^)]*\)\s*\{/g;
 for(const m of html.matchAll(assignment)){
  const name=m[1],open=m.index+m[0].lastIndexOf("{");
  let depth=1,pos=open+1;
