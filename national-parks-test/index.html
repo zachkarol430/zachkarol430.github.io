@@ -1308,68 +1308,34 @@ lighthouse:function(c,w,h,pal,spec,rnd){
  if(spec.v){artPalm(c,w*0.1,gy,120*k,F);artPalm(c,w*0.42,gy+6,90*k,F);}
 },
 arch:function(c,w,h,pal,spec,rnd){
- /* Delicate Arch: an irregular natural sandstone arch, not a geometric
-    doorway — asymmetric legs (left thick and flaring into a mound, right
-    thin and twisted), a lopsided sagging top span, an off-center teardrop
-    opening (traced in reverse so it punches a hole), standing on the rim
-    of a sloped bowl that drops away to the right. No pines: the bowl is
-    bare slickrock. Poster treatment: the arch is the sunlit hero —
-    burnt-orange pal[2] with pal[3] as its shadow side — and the
-    snow-capped La Sal Mountains are framed through the opening, the
-    signature of every classic Delicate Arch poster. */
- var F=pal[3],k=w/1080;
- function X(f){return w*f;} function Y(f){return h*f;}
- artRidge(c,w,h,h*0.78,h*0.03,rnd,pal[2],true);
- /* La Sal Mountains: pale blue-gray range drawn BEFORE the arch and
-    bowl, sized/placed so its snow-capped peaks land inside the arch's
-    opening — only the part seen through the window survives the arch
-    fill on top of it. */
- var LS="#a9bcc9",SN="#f8f4e9";
- artPoly(c,[X(0.415),Y(0.86),X(0.452),Y(0.71),X(0.478),Y(0.645),X(0.5),Y(0.68),X(0.53),Y(0.56),X(0.552),Y(0.62),X(0.572),Y(0.6),X(0.6),Y(0.68),X(0.622),Y(0.66),X(0.648),Y(0.745),X(0.665),Y(0.86)],LS);
- artPoly(c,[X(0.53),Y(0.56),X(0.543),Y(0.591),X(0.536),Y(0.604),X(0.528),Y(0.59),X(0.519),Y(0.602),X(0.515),Y(0.584)],SN);
- artPoly(c,[X(0.478),Y(0.645),X(0.489),Y(0.668),X(0.48),Y(0.676),X(0.469),Y(0.665)],SN);
- artPoly(c,[X(0.572),Y(0.6),X(0.583),Y(0.624),X(0.574),Y(0.632),X(0.563),Y(0.621)],SN);
- /* sloped bowl / pedestal: high on the left, dropping to the right */
- artPoly(c,[0,Y(0.86),X(0.28),Y(0.825),X(0.44),Y(0.8),X(0.62),Y(0.83),X(0.8),Y(0.885),X(0.93),Y(0.915),w,Y(0.93),w,h,0,h],F);
- /* arch silhouette with opening — scaled up ~1.13x/1.09y about its
-    base center so it fills the band like the posters' hero arch */
- var CX=X(0.539),BY=Y(0.856);
- function AX(f){return CX+(X(f)-CX)*1.13;}
- function AY(f){return BY+(Y(f)-BY)*1.09;}
- function archPath(dx,dy){
-  c.beginPath();
-  c.moveTo(AX(0.392)+dx,AY(0.818)+dy);                                  /* left toe, flared */
-  c.quadraticCurveTo(AX(0.412)+dx,AY(0.68)+dy,AX(0.434)+dx,AY(0.545)+dy);       /* left outer edge */
-  c.quadraticCurveTo(AX(0.44)+dx,AY(0.435)+dy,AX(0.472)+dx,AY(0.338)+dy);       /* up to crown-left */
-  c.quadraticCurveTo(AX(0.508)+dx,AY(0.298)+dy,AX(0.548)+dx,AY(0.3)+dy);        /* crown, thick + high */
-  c.quadraticCurveTo(AX(0.598)+dx,AY(0.33)+dy,AX(0.632)+dx,AY(0.318)+dy);       /* sag + notch dip */
-  c.quadraticCurveTo(AX(0.652)+dx,AY(0.3)+dy,AX(0.664)+dx,AY(0.345)+dy);        /* small bump, right end of span */
-  c.quadraticCurveTo(AX(0.686)+dx,AY(0.44)+dy,AX(0.672)+dx,AY(0.56)+dy);        /* right outer edge */
-  c.quadraticCurveTo(AX(0.66)+dx,AY(0.66)+dy,AX(0.66)+dx,AY(0.76)+dy);          /* right leg, thin/twisted */
-  c.quadraticCurveTo(AX(0.66)+dx,AY(0.815)+dy,AX(0.676)+dx,AY(0.852)+dy);       /* right base flare */
-  c.lineTo(AX(0.614)+dx,AY(0.856)+dy);                                  /* right leg foot */
-  c.quadraticCurveTo(AX(0.608)+dx,AY(0.72)+dy,AX(0.612)+dx,AY(0.6)+dy);         /* inner right edge up */
-  c.quadraticCurveTo(AX(0.606)+dx,AY(0.5)+dy,AX(0.578)+dx,AY(0.452)+dy);        /* to inner crown-right */
-  c.quadraticCurveTo(AX(0.545)+dx,AY(0.408)+dy,AX(0.508)+dx,AY(0.412)+dy);      /* inner top, sagging */
-  c.quadraticCurveTo(AX(0.488)+dx,AY(0.43)+dy,AX(0.476)+dx,AY(0.44)+dy);        /* inner notch */
-  c.quadraticCurveTo(AX(0.462)+dx,AY(0.55)+dy,AX(0.47)+dx,AY(0.66)+dy);         /* inner left edge down */
-  c.quadraticCurveTo(AX(0.478)+dx,AY(0.75)+dy,AX(0.498)+dx,AY(0.812)+dy);       /* thick left leg inside */
-  c.closePath();
- }
- c.fillStyle=F;archPath(9*k,5*k);c.fill();        /* pal[3] shadow side, offset down-right */
- c.fillStyle=pal[2];archPath(0,0);c.fill();       /* sunlit burnt-orange body */
- /* subtle strata bands, clipped to the rock by segment */
- var S="rgba(240,223,186,.26)",D="rgba(110,51,32,.5)";
- artLine(c,[AX(0.478),AY(0.352),AX(0.54),AY(0.332),AX(0.612),AY(0.35)],S,3*k);
- artLine(c,[AX(0.43),AY(0.56),AX(0.452),AY(0.555),AX(0.47),AY(0.565)],S,3*k);
- artLine(c,[AX(0.424),AY(0.68),AX(0.448),AY(0.672),AX(0.466),AY(0.685)],S,3*k);
- artLine(c,[AX(0.622),AY(0.6),AX(0.642),AY(0.592),AX(0.662),AY(0.6)],S,3*k);
- /* pal[3] shadow strata: under the crown and down the shadow-side leg */
- artLine(c,[AX(0.476),AY(0.44),AX(0.508),AY(0.412),AX(0.578),AY(0.452)],D,3*k);
- artLine(c,[AX(0.632),AY(0.58),AX(0.63),AY(0.7),AX(0.634),AY(0.8)],D,3*k);
- /* a fallen boulder on the slope */
- artPoly(c,[X(0.735),Y(0.878),X(0.762),Y(0.862),X(0.782),Y(0.878),X(0.776),Y(0.898),X(0.744),Y(0.9)],F);
-},
+  var k=w/1080,F=pal[3],rock=pal[2];
+  /* Delicate Arch: free-standing asymmetric span, broad left pier, tapered right leg. */
+  artRidge(c,w,h,h*.79,h*.025,rnd,rock,true);
+  artPoly(c,[w*.37,h*.77,w*.405,h*.62,w*.445,h*.53,w*.47,h*.58,w*.51,h*.43,w*.535,h*.52,w*.565,h*.48,w*.61,h*.61,w*.65,h*.77],"#9eb5c0");
+  artPoly(c,[w*.51,h*.43,w*.522,h*.48,w*.51,h*.475,w*.498,h*.49],"#f4f0e5");
+  artPoly(c,[w*.445,h*.53,w*.457,h*.57,w*.445,h*.565,w*.435,h*.58],"#f4f0e5");
+  c.beginPath();c.moveTo(w*.28,h*.91);
+  c.quadraticCurveTo(w*.34,h*.75,w*.38,h*.57);
+  c.quadraticCurveTo(w*.405,h*.42,w*.465,h*.32);
+  c.quadraticCurveTo(w*.505,h*.255,w*.555,h*.28);
+  c.quadraticCurveTo(w*.60,h*.30,w*.625,h*.35);
+  c.quadraticCurveTo(w*.652,h*.39,w*.648,h*.49);
+  c.quadraticCurveTo(w*.645,h*.62,w*.675,h*.76);
+  c.lineTo(w*.625,h*.79);
+  c.quadraticCurveTo(w*.60,h*.65,w*.598,h*.52);
+  c.quadraticCurveTo(w*.60,h*.43,w*.565,h*.405);
+  c.quadraticCurveTo(w*.525,h*.375,w*.49,h*.41);
+  c.quadraticCurveTo(w*.455,h*.45,w*.442,h*.57);
+  c.quadraticCurveTo(w*.42,h*.75,w*.39,h*.91);
+  c.closePath();c.fillStyle=F;c.fill();
+  c.save();c.globalAlpha=.32;
+  artPoly(c,[w*.465,h*.33,w*.505,h*.275,w*.555,h*.28,w*.625,h*.35,w*.59,h*.38,w*.55,h*.345,w*.50,h*.36],"#f4d19a");
+  c.restore();
+  artPoly(c,[0,h*.84,w*.22,h*.80,w*.38,h*.84,w*.57,h*.82,w*.78,h*.89,w,h*.93,w,h,0,h],F);
+  artPoly(c,[0,h*.93,w*.24,h*.90,w*.40,h*.94,w*.62,h*.91,w*.82,h*.96,w,h*.94,w,h,0,h],rock);
+  artLine(c,[w*.08,h*.88,w*.24,h*.86,w*.36,h*.88],"rgba(255,225,180,.35)",3*k);
+  artPoly(c,[w*.72,h*.88,w*.75,h*.86,w*.79,h*.88,w*.78,h*.91,w*.73,h*.91],F);
+ },
 hoodoos:function(c,w,h,pal,spec,rnd){
  var F=pal[3],k=w/1080,gy=h*0.94,i;
  artRidge(c,w,h,h*0.86,h*0.02,rnd,F);
@@ -1380,15 +1346,17 @@ hoodoos:function(c,w,h,pal,spec,rnd){
  }
 },
 geyser:function(c,w,h,pal,spec,rnd){
- var F=pal[3],k=w/1080,gy=h*0.88;
- artRidge(c,w,h,h*0.84,h*0.03,rnd,F);
- artPine(c,w*0.07,gy,120*k,F);artPine(c,w*0.13,gy,92*k,F);artPine(c,w*0.93,gy,110*k,F);artPine(c,w*0.87,gy,84*k,F);
- var x=w*0.46;
- c.fillStyle="#e9e2cc";c.beginPath();c.ellipse(x,gy,w*0.3,h*0.05,0,0,6.2832);c.fill();
- c.fillStyle="#d9cfae";c.beginPath();c.ellipse(x,gy,w*0.19,h*0.035,0,0,6.2832);c.fill();
- artPoly(c,[x-42*k,gy-6,x+42*k,gy-6,x+16*k,gy-52*k,x-16*k,gy-52*k],F);
- artPlume(c,x,gy-56*k,300*k,pal[4]);
-},
+  var k=w/1080,gy=h*.88,F=pal[3];
+  artRidge(c,w,h,h*.73,h*.035,rnd,pal[1],true);artRidge(c,w,h,h*.83,h*.025,rnd,pal[2],true);
+  artPine(c,w*.07,gy,105*k,F);artPine(c,w*.13,gy,82*k,F);artPine(c,w*.91,gy,100*k,F);artPine(c,w*.86,gy,76*k,F);
+  artPoly(c,[w*.25,gy,w*.34,gy-h*.11,w*.43,gy-h*.15,w*.55,gy-h*.13,w*.68,gy-h*.08,w*.76,gy],"#d6c9a5");
+  artPoly(c,[w*.38,gy,w*.43,gy-h*.12,w*.49,gy-h*.18,w*.56,gy-h*.12,w*.61,gy],"#eee5ce");
+  artPoly(c,[w*.455,gy-h*.13,w*.475,gy-h*.22,w*.49,gy-h*.34,w*.505,gy-h*.22,w*.525,gy-h*.13],"#f7f3e8");
+  artPoly(c,[w*.482,gy-h*.24,w*.49,gy-h*.49,w*.498,gy-h*.64,w*.506,gy-h*.48,w*.516,gy-h*.24],"#e8f0e9");
+  artPoly(c,[w*.49,gy-h*.56,w*.45,gy-h*.62,w*.465,gy-h*.69,w*.49,gy-h*.65,w*.515,gy-h*.72,w*.535,gy-h*.65,w*.52,gy-h*.59],"#f7f3e8");
+  artDisc(c,w*.455,gy-h*.59,12*k,"#f7f3e8");artDisc(c,w*.535,gy-h*.62,10*k,"#f7f3e8");
+  artLine(c,[w*.31,gy-h*.025,w*.4,gy-h*.045,w*.49,gy-h*.03,w*.59,gy-h*.05,w*.7,gy-h*.025],"#d7b86f",5*k);
+ },
 domeFalls:function(c,w,h,pal,spec,rnd){
  var F=pal[3],k=w/1080,gy=h*0.9;
  var x=w*0.66,r=215*k;
@@ -1403,14 +1371,16 @@ domeFalls:function(c,w,h,pal,spec,rnd){
  for(i=0;i<5;i++)artPine(c,w*(0.8+i*0.045),gy+4,(56+rnd()*30)*k,F);
 },
 strata:function(c,w,h,pal,spec,rnd){
- var k=w/1080;
- artRidge(c,w,h,h*0.4,h*0.05,rnd,pal[1]);
- artRidge(c,w,h,h*0.55,h*0.06,rnd,pal[2]);
- artRidge(c,w,h,h*0.7,h*0.05,rnd,"#8a4a28");
- artRidge(c,w,h,h*0.85,h*0.04,rnd,pal[3]);
- artLine(c,[w*0.3,h*0.93,w*0.42,h*0.88,w*0.52,h*0.94,w*0.64,h*0.89,w*0.74,h*0.93],pal[4],7*k);
- artLine(c,[w*0.05,h*0.5,w*0.3,h*0.48,w*0.55,h*0.51,w*0.8,h*0.49,w*0.97,h*0.5],"rgba(46,42,35,.18)",3*k);
-},
+  var k=w/1080;
+  artPoly(c,[0,h*.20,w*.18,h*.13,w*.29,h*.20,w*.38,h*.16,w*.50,h*.24,w*.50,h*.56,w*.40,h*.52,w*.31,h*.43,w*.20,h*.42,w*.10,h*.34,0,h*.36],pal[1]);
+  artPoly(c,[w,h*.18,w*.83,h*.12,w*.72,h*.19,w*.62,h*.15,w*.50,h*.24,w*.50,h*.56,w*.60,h*.52,w*.70,h*.43,w*.81,h*.42,w*.91,h*.34,w,h*.36],pal[1]);
+  artPoly(c,[0,h*.36,w*.16,h*.40,w*.28,h*.50,w*.38,h*.55,w*.46,h*.69,w*.50,h*.92,w*.50,h,0,h],pal[2]);
+  artPoly(c,[w,h*.36,w*.84,h*.40,w*.72,h*.50,w*.62,h*.55,w*.54,h*.69,w*.50,h*.92,w*.50,h,w,h],pal[2]);
+  artPoly(c,[0,h*.61,w*.15,h*.64,w*.26,h*.74,w*.36,h*.80,w*.45,h*.91,w*.50,h,0,h],"#8a4a28");
+  artPoly(c,[w,h*.61,w*.85,h*.64,w*.74,h*.74,w*.64,h*.80,w*.55,h*.91,w*.50,h,w,h],"#8a4a28");
+  for(var i=0;i<4;i++){var yy=h*(.43+i*.105);artLine(c,[0,yy,w*.16,yy+h*.025,w*.28,yy+h*.075,w*.39,yy+h*.12,w*.49,yy+h*.22],i%2?pal[4]:"#e4ad75",4*k);artLine(c,[w,yy,w*.84,yy+h*.025,w*.72,yy+h*.075,w*.61,yy+h*.12,w*.51,yy+h*.22],i%2?pal[4]:"#e4ad75",4*k);}
+  artLine(c,[w*.50,h*.91,w*.47,h*.94,w*.53,h*.965,w*.49,h*.99],"#75aaa6",9*k);
+ },
 canyonWalls:function(c,w,h,pal,spec,rnd){
  var F=pal[3];
  artPoly(c,[w*0.36,h*0.62,w*0.5,h*0.3,w*0.64,h*0.62],pal[1]);
