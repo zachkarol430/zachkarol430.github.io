@@ -17,8 +17,8 @@ const path = require("node:path");
 
 const htmlPath = path.join(__dirname, "index.html");
 const html = fs.readFileSync(htmlPath, "utf8");
-const artBlock = html.match(/var PARK_ART=\{([\s\S]*?)\n \};/);
-const drawBlock = html.match(/var ART_DRAW=\{([\s\S]*?)\n \};/);
+const artBlock = html.match(/var PARK_ART=\{([\s\S]*?)\n\};/);
+const drawBlock = html.match(/var ART_DRAW=\{([\s\S]*?)\n\};/);
 if (!artBlock || !drawBlock) {
   console.error("Could not find PARK_ART or ART_DRAW in index.html");
   process.exit(1);
