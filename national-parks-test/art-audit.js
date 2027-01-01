@@ -39,7 +39,7 @@ for (const park of assignments) {
 const findings = [];
 for (const [renderer, parks] of users) {
   const body = renderers.get(renderer) || "";
-  const operations = (body.match(/\b(?:artPoly|artRidge|artLine|artDisc|artRect|artPine|artPalm|artPlume|artSaguaro)\s*\(/g) || []).length;
+  const operations = (body.match(/\b(?:artPoly|artRidge|artLine|artDisc|artRect|artPine|artPalm|artPlume|artSaguaro|beginPath|arc|ellipse|fillRect|quadraticCurveTo|bezierCurveTo)\s*\(/g) || []).length;
   if (renderer === "_generic" || !body) {
     parks.forEach(slug => findings.push({ priority: "HIGH", slug, renderer, reason: "missing dedicated renderer" }));
   } else if (parks.length >= 4) {
