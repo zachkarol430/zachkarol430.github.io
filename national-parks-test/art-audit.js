@@ -28,9 +28,21 @@ const assignments = [...artBlock[1].matchAll(/"([^"]+)":\{p:\[[^\]]*\],a:"([^"]*
   .map(([, slug, renderer]) => ({ slug, renderer: renderer || "_generic" }))
   .filter(park => park.slug !== "_generic");
 const renderers = new Map();
+// Support both object-literal methods (name:function) and later explicit
+// assignments (ART_DRAW.name=function). The latter were being silently missed.
 for (const match of drawBlock[1].matchAll(/(?:^|\n)\s*([\w]+):function\([^)]*\)\{([\s\S]*?)(?=\n\s*[\w]+:function|$)/g)) {
   renderers.set(match[1], match[2]);
 }
+for (const match of html.matchAll(/ART_DRAW\.([\w]+)\s*=\s*function\([^)]*\)\{([\s\S]*?)\n\};/g)) {
+  renderers.set(match[1], match[2]);
+}
+
+// Static semantic checks are guardrails, not visual recognition. A marker
+// means the implementation documents the intended park-specific landmark;
+// a human still has to inspect the rendered image.
+const REQUIRED_CUES = {
+  zion: ["Great White Throne", "tree line"]
+};
 
 const users = new Map();
 for (const park of assignments) {
@@ -38,6 +50,16 @@ for (const park of assignments) {
   users.get(park.renderer).push(park.slug);
 }
 const findings = [];
+for (const park of assignments) {
+  const renderer = park.renderer;
+  const body = renderers.get(renderer) || "";
+  for (const cue of (REQUIRED_CUES[park.slug] || [])) {
+    if (!body.toLowerCase().includes(cue.toLowerCase())) {
+      findings.push({ priority: "HIGH", slug: park.slug, renderer,
+        reason: `missing documented signature landmark cue: ${cue}` });
+    }
+  }
+}
 for (const [renderer, parks] of users) {
   const body = renderers.get(renderer) || "";
   const operations = (body.match(/\b(?:artPoly|artRidge|artLine|artDisc|artRect|artPine|artPalm|artPlume|artSaguaro|beginPath|arc|ellipse|fillRect|quadraticCurveTo|bezierCurveTo)\s*\(/g) || []).length;
@@ -63,6 +85,7 @@ const lines = [
   "",
   "## Manual review checklist",
   "- Does the scene show a landmark or landscape genuinely associated with this park?",
+  "- Compare against an actual historic WPA/WML poster or official NPS reference where one exists; do not treat geometric abstraction alone as accuracy.",
   "- Is the silhouette recognizable without the park name?",
   "- Are the proportions and geological features plausible?",
   "- Does the composition avoid reusing another park's signature silhouette?",
