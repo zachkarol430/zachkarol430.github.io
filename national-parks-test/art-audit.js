@@ -25,7 +25,8 @@ if (!artBlock || !drawBlock) {
 }
 
 const assignments = [...artBlock[1].matchAll(/"([^"]+)":\{p:\[[^\]]*\],a:"([^"]*)"/g)]
-  .map(([, slug, renderer]) => ({ slug, renderer: renderer || "_generic" }));
+  .map(([, slug, renderer]) => ({ slug, renderer: renderer || "_generic" }))
+  .filter(park => park.slug !== "_generic");
 const renderers = new Map();
 for (const match of drawBlock[1].matchAll(/(?:^|\n)\s*([\w]+):function\([^)]*\)\{([\s\S]*?)(?=\n\s*[\w]+:function|$)/g)) {
   renderers.set(match[1], match[2]);
